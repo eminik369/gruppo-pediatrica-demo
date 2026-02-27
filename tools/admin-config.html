@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurazione Admin | Gruppo Pediatrica - EE Partner</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 90px);
+      margin-top: calc(38px + 80px);
+    }
+    @media (max-width: 768px) { .admin-layout { grid-template-columns: 1fr; } }
+    .admin-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--gray-200);
+      padding: var(--space-lg) 0;
+    }
+    .admin-sidebar-header {
+      padding: 0 var(--space-lg) var(--space-lg);
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .admin-nav { list-style: none; padding: var(--space-md) 0; }
+    .admin-nav li a {
+      display: flex; align-items: center; gap: var(--space-sm);
+      padding: 10px var(--space-lg);
+      font-size: 0.875rem; font-weight: 500; color: var(--gray-600);
+      transition: all var(--transition-fast);
+      border-left: 3px solid transparent;
+    }
+    .admin-nav li a:hover { background: var(--gray-50); color: var(--gray-800); }
+    .admin-nav li a.active {
+      background: rgba(27,35,64,0.04); color: var(--navy);
+      border-left-color: var(--navy); font-weight: 600;
+    }
+    .admin-nav li a svg { width: 18px; height: 18px; opacity: 0.6; }
+    .admin-content { padding: var(--space-xl) var(--space-2xl); background: var(--gray-50); }
+    .admin-content-section { display: none; }
+    .admin-content-section.active { display: block; animation: fadeIn 0.3s ease; }
+    .form-group { margin-bottom: var(--space-lg); }
+    .form-label {
+      display: block; font-size: 0.8125rem; font-weight: 600;
+      color: var(--gray-700); margin-bottom: var(--space-sm);
+    }
+    .form-help {
+      font-size: 0.75rem; color: var(--gray-500); margin-top: 4px;
+      line-height: 1.6;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+    .role-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-md) 0; border-bottom: 1px solid var(--gray-100);
+    }
+    .role-row:last-child { border-bottom: none; }
+    .integration-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      display: flex; align-items: center; gap: var(--space-md);
+      transition: all var(--transition-fast);
+    }
+    .integration-card:hover { border-color: var(--accent-blue); }
+    .integration-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-sm);
+      background: var(--gray-100); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .template-preview {
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: var(--space-md);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      color: var(--gray-600); line-height: 1.8; white-space: pre-wrap;
+      transition: all var(--transition-fast);
+      outline: none;
+    }
+    .template-preview:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+    }
+    .saved-toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 2000;
+      background: var(--navy); color: white;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-xl);
+      display: none; animation: slideInRight 0.3s ease;
+      font-size: 0.875rem; font-weight: 500;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Come Funziona Section */
+    .how-it-works {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-xl);
+      box-shadow: var(--shadow-card);
+    }
+    .how-it-works-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: var(--space-lg);
+    }
+    .how-it-works-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-lg);
+    }
+    @media (max-width: 768px) {
+      .how-it-works-grid { grid-template-columns: 1fr; }
+    }
+    .how-it-works-item {
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+    .how-it-works-number {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .how-it-works-item h4 {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .how-it-works-item p {
+      font-size: 0.8125rem;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="disclaimer-bar">DEMO PURAMENTE ILLUSTRATIVA &mdash; Tutti i dati, i prodotti e le schermate sono completamente fittizi e simulati. Questa presentazione ha il solo scopo di offrire una prima visione concettuale di cio che si potrebbe realizzare.</div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Torna alla Piattaforma
+      </a>
+      <img src="../assets/img/logo-ee-partner-horizontal.png" alt="EE Partner" class="nav-logo">
+    </div>
+  </nav>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <p class="text-overline" style="color: var(--accent-teal); font-size: 0.6875rem;">STRUMENTO 06</p>
+        <h3 class="text-headline" style="margin-top: 4px;">Configurazione</h3>
+      </div>
+      <ul class="admin-nav">
+        <li><a href="#" class="active" onclick="switchSection(this, 'sec-thresholds')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          Soglie & Parametri
+        </a></li>
+        <li><a href="#" onclick="switchSection(this, 'sec-templates')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Template Email
+        </a></li>
+        <li><a href="#" onclick="switchSection(this, 'sec-recommendations')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Logica Raccomandazioni
+        </a></li>
+        <li><a href="#" onclick="switchSection(this, 'sec-roles')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Ruoli Utente
+        </a></li>
+        <li><a href="#" onclick="switchSection(this, 'sec-integrations')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          Integrazioni
+        </a></li>
+        <li><a href="#" onclick="switchSection(this, 'sec-data')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import/Export Dati
+        </a></li>
+      </ul>
+    </div>
+
+    <!-- Content -->
+    <div class="admin-content">
+
+      <!-- Come Funziona -->
+      <div class="how-it-works">
+        <h3 class="how-it-works-title">Come Funziona questo Pannello</h3>
+        <div class="how-it-works-grid">
+          <div class="how-it-works-item">
+            <div class="how-it-works-number">01</div>
+            <div>
+              <h4>Pannello di Controllo Centralizzato</h4>
+              <p>Questo strumento permette all'amministratore di configurare tutti i parametri della piattaforma AI senza toccare il codice. Ogni modifica si applica immediatamente a tutti i moduli.</p>
+            </div>
+          </div>
+          <div class="how-it-works-item">
+            <div class="how-it-works-number">02</div>
+            <div>
+              <h4>Soglie e Parametri</h4>
+              <p>Definisci quando un cliente viene considerato "a rischio", quanti prodotti suggerire, quanto aspettare prima di inviare email. Ogni parametro ha un impatto diretto sul comportamento del sistema.</p>
+            </div>
+          </div>
+          <div class="how-it-works-item">
+            <div class="how-it-works-number">03</div>
+            <div>
+              <h4>Template Personalizzabili</h4>
+              <p>Modifica il testo delle email automatiche, i template delle campagne e i messaggi di riattivazione. Il sistema usa variabili dinamiche (es. nome cliente, prodotto acquistato) che vengono sostituite automaticamente.</p>
+            </div>
+          </div>
+          <div class="how-it-works-item">
+            <div class="how-it-works-number">04</div>
+            <div>
+              <h4>Integrazioni e Dati</h4>
+              <p>Collega la piattaforma ai sistemi aziendali esistenti (ERP, CRM, e-commerce) e gestisci import/export di dati per analisi esterne.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thresholds -->
+      <div id="sec-thresholds" class="admin-content-section active">
+        <h2 class="text-title-2 mb-sm">Soglie & Parametri</h2>
+        <p class="text-body mb-xl">Configura le soglie operative della piattaforma senza necessita di modifiche al codice.</p>
+
+        <div class="card mb-lg">
+          <h3 class="text-headline mb-lg">Parametri Churn</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Soglia inattivita (mesi)</label>
+              <input type="number" class="input" value="10" onchange="showSaved()">
+              <p class="form-help">Se un cliente non effettua ordini per questo numero di mesi, viene automaticamente classificato come "a rischio abbandono". Esempio: con valore 10, un cliente che non ordina da 10 mesi viene segnalato.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Soglia rischio alto (%)</label>
+              <input type="number" class="input" value="75" onchange="showSaved()">
+              <p class="form-help">Il sistema assegna un punteggio di rischio da 0 a 100 ad ogni cliente. I clienti sopra questa soglia vengono classificati come priorita massima (Tier 1) e ricevono offerte personalizzate con sconto.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Periodo riattivazione (giorni)</label>
+              <input type="number" class="input" value="14" onchange="showSaved()">
+              <p class="form-help">Intervallo in giorni tra ogni tentativo di riattivazione: prima email, seconda email con sconto, contatto telefonico. Esempio: con 14 giorni, il cliente riceve un promemoria ogni 2 settimane.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sconto massimo Tier 1 (%)</label>
+              <input type="number" class="input" value="20" onchange="showSaved()">
+              <p class="form-help">Lo sconto massimo che il sistema puo offrire automaticamente ai clienti piu importanti per convincerli a tornare. Sconti superiori richiedono approvazione manuale.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-lg">
+          <h3 class="text-headline mb-lg">Parametri Cross-Selling</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Soglia co-occorrenza (%)</label>
+              <input type="number" class="input" value="15" onchange="showSaved()">
+              <p class="form-help">La percentuale minima di clienti che devono aver acquistato due prodotti insieme perche il sistema li suggerisca come coppia. Esempio: se il 15% dei clienti compra PediVit D3 insieme a PediImmuno Plus, il sistema li suggerira come abbinamento.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max raccomandazioni per ordine</label>
+              <input type="number" class="input" value="5" onchange="showSaved()">
+              <p class="form-help">Il numero massimo di prodotti che il sistema suggerisce durante un acquisto. Troppi suggerimenti possono distrarre il cliente; troppo pochi riducono le opportunita di cross-selling.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Delay email post-vendita (giorni)</label>
+              <input type="number" class="input" value="7" onchange="showSaved()">
+              <p class="form-help">Quanti giorni attendere dopo un acquisto prima di inviare l'email con suggerimenti di prodotti correlati. Un valore troppo basso risulta invadente, troppo alto riduce la rilevanza.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priorita margine</label>
+              <div style="display: flex; align-items: center; gap: var(--space-md); margin-top: var(--space-sm);">
+                <button class="toggle active" onclick="this.classList.toggle('active'); showSaved()"></button>
+                <span class="text-caption">Privilegia prodotti ad alto margine</span>
+              </div>
+              <p class="form-help" style="margin-top: 8px;">Quando attivo, il sistema privilegia i prodotti con margine di profitto piu alto tra quelli ugualmente rilevanti per il cliente. Utile per massimizzare la redditivita del cross-selling.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="text-headline mb-lg">Parametri Forecast</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Orizzonte previsione (trimestri)</label>
+              <select class="select" onchange="showSaved()">
+                <option>1 trimestre</option>
+                <option selected>2 trimestri</option>
+                <option>4 trimestri</option>
+              </select>
+              <p class="form-help">Quanto in avanti nel futuro il sistema genera previsioni di vendita. Previsioni a breve termine (1 trimestre) sono piu accurate; a lungo termine (4 trimestri) sono utili per la pianificazione strategica.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Livello confidenza minimo (%)</label>
+              <input type="number" class="input" value="70" onchange="showSaved()">
+              <p class="form-help">Le previsioni AI con un livello di confidenza inferiore a questa soglia vengono mostrate con un avviso visivo. Aiuta a distinguere previsioni affidabili da stime con alto margine di incertezza.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-lg); display: flex; gap: var(--space-md);">
+          <button class="btn btn-primary" onclick="showSaved()">Salva Configurazione</button>
+          <button class="btn btn-secondary">Ripristina Default</button>
+        </div>
+      </div>
+
+      <!-- Templates -->
+      <div id="sec-templates" class="admin-content-section">
+        <h2 class="text-title-2 mb-sm">Template Email</h2>
+        <p class="text-body mb-xl">Personalizza i template email per le campagne automatiche.</p>
+
+        <div class="card mb-lg">
+          <div class="flex items-center justify-between mb-md">
+            <h3 class="text-headline">Email Post-Vendita</h3>
+            <span class="badge badge-green">Attivo</span>
+          </div>
+          <div class="template-preview">Oggetto: {{nome_cliente}}, prodotti pensati per te
+
+Gentile {{nome_cliente}},
+
+Grazie per il suo recente ordine di {{prodotto_acquistato}}.
+I nostri clienti che utilizzano questo prodotto trovano
+spesso utili anche:
+
+{{#raccomandazioni}}
+- {{nome_prodotto}}: {{motivo_raccomandazione}}
+  Prezzo: {{prezzo}}
+{{/raccomandazioni}}
+
+{{link_riordino}}
+
+Offerta valida per {{giorni_validita}} giorni.
+
+Cordiali saluti,
+Il team Gruppo Pediatrica</div>
+          <button class="btn btn-secondary btn-sm mt-md" onclick="toggleEditTemplate(this)">Modifica Template</button>
+        </div>
+
+        <div class="card mb-lg">
+          <div class="flex items-center justify-between mb-md">
+            <h3 class="text-headline">Email Riattivazione - Tier 1</h3>
+            <span class="badge badge-green">Attivo</span>
+          </div>
+          <div class="template-preview">Oggetto: {{nome_cliente}}, ci sei mancato
+
+Gentile {{nome_cliente}},
+
+Abbiamo notato che non effettua un ordine da
+{{mesi_inattivita}} mesi. Per darle il bentornato,
+le offriamo uno sconto del {{percentuale_sconto}}%
+sul suo prossimo ordine.
+
+Codice sconto: {{codice_sconto}}
+Validita: {{data_scadenza}}
+
+{{link_riordino}}
+
+A presto,
+Il team Gruppo Pediatrica</div>
+          <button class="btn btn-secondary btn-sm mt-md" onclick="toggleEditTemplate(this)">Modifica Template</button>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div id="sec-recommendations" class="admin-content-section">
+        <h2 class="text-title-2 mb-sm">Logica Raccomandazioni</h2>
+        <p class="text-body mb-xl">Configura i pesi e le regole del motore di raccomandazione AI.</p>
+
+        <div class="card mb-lg">
+          <h3 class="text-headline mb-lg">Pesi delle Variabili</h3>
+          <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+            <div>
+              <div class="flex justify-between mb-sm">
+                <span class="form-label" style="margin: 0;">Co-occorrenza acquisti</span>
+                <span style="font-weight: 600; font-size: 0.875rem;">40%</span>
+              </div>
+              <input type="range" style="width: 100%;" value="40" min="0" max="100" oninput="this.previousElementSibling.querySelector('span:last-child').textContent=this.value+'%'; showSaved()">
+            </div>
+            <div>
+              <div class="flex justify-between mb-sm">
+                <span class="form-label" style="margin: 0;">Margine prodotto</span>
+                <span style="font-weight: 600; font-size: 0.875rem;">25%</span>
+              </div>
+              <input type="range" style="width: 100%;" value="25" min="0" max="100" oninput="this.previousElementSibling.querySelector('span:last-child').textContent=this.value+'%'; showSaved()">
+            </div>
+            <div>
+              <div class="flex justify-between mb-sm">
+                <span class="form-label" style="margin: 0;">Similarita segmento</span>
+                <span style="font-weight: 600; font-size: 0.875rem;">20%</span>
+              </div>
+              <input type="range" style="width: 100%;" value="20" min="0" max="100" oninput="this.previousElementSibling.querySelector('span:last-child').textContent=this.value+'%'; showSaved()">
+            </div>
+            <div>
+              <div class="flex justify-between mb-sm">
+                <span class="form-label" style="margin: 0;">Trend stagionale</span>
+                <span style="font-weight: 600; font-size: 0.875rem;">15%</span>
+              </div>
+              <input type="range" style="width: 100%;" value="15" min="0" max="100" oninput="this.previousElementSibling.querySelector('span:last-child').textContent=this.value+'%'; showSaved()">
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="showSaved()">Salva Pesi</button>
+      </div>
+
+      <!-- Roles -->
+      <div id="sec-roles" class="admin-content-section">
+        <h2 class="text-title-2 mb-sm">Ruoli Utente</h2>
+        <p class="text-body mb-xl">Gestisci i ruoli e le autorizzazioni degli utenti della piattaforma.</p>
+
+        <div class="card">
+          <div class="role-row">
+            <div>
+              <p style="font-weight: 600; font-size: 0.9375rem;">Amministratore</p>
+              <p class="text-caption">Accesso completo a tutti i moduli e configurazioni</p>
+            </div>
+            <div class="flex items-center gap-md">
+              <span class="badge badge-navy">2 utenti</span>
+              <button class="btn btn-secondary btn-sm" onclick="showRoleToast()">Gestisci</button>
+            </div>
+          </div>
+          <div class="role-row">
+            <div>
+              <p style="font-weight: 600; font-size: 0.9375rem;">Direttore Vendite</p>
+              <p class="text-caption">Accesso a Sales Intelligence, Dashboard, Cross-Selling</p>
+            </div>
+            <div class="flex items-center gap-md">
+              <span class="badge badge-blue">3 utenti</span>
+              <button class="btn btn-secondary btn-sm" onclick="showRoleToast()">Gestisci</button>
+            </div>
+          </div>
+          <div class="role-row">
+            <div>
+              <p style="font-weight: 600; font-size: 0.9375rem;">Rappresentante Vendite</p>
+              <p class="text-caption">Accesso a Cross-Selling (solo vista ordini) e Knowledge Base</p>
+            </div>
+            <div class="flex items-center gap-md">
+              <span class="badge badge-green">14 utenti</span>
+              <button class="btn btn-secondary btn-sm" onclick="showRoleToast()">Gestisci</button>
+            </div>
+          </div>
+          <div class="role-row">
+            <div>
+              <p style="font-weight: 600; font-size: 0.9375rem;">Quality Manager</p>
+              <p class="text-caption">Accesso a Quality Intelligence e Knowledge Base</p>
+            </div>
+            <div class="flex items-center gap-md">
+              <span class="badge badge-orange">4 utenti</span>
+              <button class="btn btn-secondary btn-sm" onclick="showRoleToast()">Gestisci</button>
+            </div>
+          </div>
+          <div class="role-row">
+            <div>
+              <p style="font-weight: 600; font-size: 0.9375rem;">Dipendente</p>
+              <p class="text-caption">Accesso solo a Knowledge Base (documenti autorizzati)</p>
+            </div>
+            <div class="flex items-center gap-md">
+              <span class="badge badge-gray">42 utenti</span>
+              <button class="btn btn-secondary btn-sm" onclick="showRoleToast()">Gestisci</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integrations -->
+      <div id="sec-integrations" class="admin-content-section">
+        <h2 class="text-title-2 mb-sm">Integrazioni</h2>
+        <p class="text-body mb-xl">Connetti la piattaforma ai sistemi aziendali esistenti.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-md);">
+          <div class="integration-card">
+            <div class="integration-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5"><rect x="1" y="3" width="22" height="18" rx="2"/><line x1="1" y1="9" x2="23" y2="9"/><line x1="8" y1="9" x2="8" y2="21"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <p style="font-weight: 600;">Sistema ERP</p>
+              <p class="text-caption">Sincronizzazione ordini e inventario</p>
+            </div>
+            <span class="badge badge-green">Connesso</span>
+          </div>
+          <div class="integration-card">
+            <div class="integration-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <p style="font-weight: 600;">CRM</p>
+              <p class="text-caption">Dati clienti e pipeline</p>
+            </div>
+            <span class="badge badge-green">Connesso</span>
+          </div>
+          <div class="integration-card">
+            <div class="integration-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <p style="font-weight: 600;">Email Provider</p>
+              <p class="text-caption">Invio campagne automatiche</p>
+            </div>
+            <span class="badge badge-green">Connesso</span>
+          </div>
+          <div class="integration-card">
+            <div class="integration-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <p style="font-weight: 600;">WooCommerce</p>
+              <p class="text-caption">E-commerce Gruppo Pediatrica</p>
+            </div>
+            <span class="badge badge-orange">In configurazione</span>
+          </div>
+          <div class="integration-card">
+            <div class="integration-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <p style="font-weight: 600;">LIMS</p>
+              <p class="text-caption">Dati laboratorio e QC</p>
+            </div>
+            <span class="badge badge-gray">Non connesso</span>
+          </div>
+          <div class="integration-card">
+            <div class="integration-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div style="flex: 1;">
+              <p style="font-weight: 600;">Document Storage</p>
+              <p class="text-caption">SharePoint / Google Drive</p>
+            </div>
+            <span class="badge badge-green">Connesso</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Import/Export -->
+      <div id="sec-data" class="admin-content-section">
+        <h2 class="text-title-2 mb-sm">Import/Export Dati</h2>
+        <p class="text-body mb-xl">Importa dati nel sistema o esporta report per analisi esterne.</p>
+
+        <div class="card mb-lg">
+          <h3 class="text-headline mb-md">Importazione</h3>
+          <div id="uploadZone" onclick="simulateUpload()" style="border: 2px dashed var(--gray-300); border-radius: var(--radius-lg); padding: var(--space-2xl); text-align: center; cursor: pointer; transition: all 0.2s ease;" onmouseover="this.style.borderColor='var(--accent-blue)';this.style.background='rgba(0,113,227,0.02)'" onmouseout="this.style.borderColor='var(--gray-300)';this.style.background='transparent'">
+            <div id="uploadIcon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.5" style="margin: 0 auto var(--space-md);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p class="text-headline">Trascina un file qui o clicca per selezionare</p>
+              <p class="text-caption mt-sm">CSV, XLSX, JSON - Max 50MB</p>
+            </div>
+            <div id="uploadProgress" style="display: none;">
+              <div style="margin-bottom: var(--space-md);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              </div>
+              <p class="text-headline" style="color: var(--accent-blue);" id="uploadStatusText">Caricamento in corso...</p>
+              <div class="progress-bar mt-md" style="max-width: 300px; margin: var(--space-sm) auto 0;"><div class="progress-fill blue" id="uploadBar" style="width: 0%; transition: width 0.5s ease;"></div></div>
+            </div>
+            <div id="uploadDone" style="display: none;">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2" style="margin: 0 auto var(--space-md);"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <p class="text-headline" style="color: var(--accent-green);">File importato con successo</p>
+              <p class="text-caption mt-sm">clienti_aggiornamento_feb2026.csv - 2.340 record elaborati</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="text-headline mb-md">Esportazione</h3>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="flex items-center justify-between" style="padding: var(--space-sm) 0;">
+              <span style="font-size: 0.875rem;">Dati clienti completi</span>
+              <button class="btn btn-secondary btn-sm" onclick="simulateExport(this, 'clienti_completi_feb2026.csv', '12.400 record')">Esporta CSV</button>
+            </div>
+            <div class="flex items-center justify-between" style="padding: var(--space-sm) 0; border-top: 1px solid var(--gray-100);">
+              <span style="font-size: 0.875rem;">Storico ordini</span>
+              <button class="btn btn-secondary btn-sm" onclick="simulateExport(this, 'storico_ordini_2025-2026.csv', '34.520 righe')">Esporta CSV</button>
+            </div>
+            <div class="flex items-center justify-between" style="padding: var(--space-sm) 0; border-top: 1px solid var(--gray-100);">
+              <span style="font-size: 0.875rem;">Report qualita batch</span>
+              <button class="btn btn-secondary btn-sm" onclick="simulateExport(this, 'report_qualita_Q1_2026.pdf', '48 pagine')">Esporta PDF</button>
+            </div>
+            <div class="flex items-center justify-between" style="padding: var(--space-sm) 0; border-top: 1px solid var(--gray-100);">
+              <span style="font-size: 0.875rem;">Dashboard KPI mensile</span>
+              <button class="btn btn-secondary btn-sm" onclick="simulateExport(this, 'dashboard_kpi_feb2026.pdf', '12 pagine')">Esporta PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Toast -->
+  <div class="saved-toast" id="savedToast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" style="margin-right: 8px;"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toastMessage">Configurazione salvata con successo</span>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <img src="../assets/img/logo-ee-partner.png" alt="EE Partner" class="footer-logo">
+      <p>Demo concettuale a scopo puramente illustrativo &mdash; Tutti i dati, i prodotti e le metriche sono fittizi e simulati &mdash; Prima visione di cio che si potrebbe realizzare</p>
+      <p style="margin-top: var(--space-sm);">&copy; 2026 EE Partner. Tutti i diritti riservati.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchSection(link, sectionId) {
+      event.preventDefault();
+      document.querySelectorAll('.admin-nav li a').forEach(function(a) { a.classList.remove('active'); });
+      link.classList.add('active');
+      document.querySelectorAll('.admin-content-section').forEach(function(s) { s.classList.remove('active'); });
+      document.getElementById(sectionId).classList.add('active');
+    }
+
+    function showSaved() {
+      var toast = document.getElementById('savedToast');
+      var msg = document.getElementById('toastMessage');
+      msg.textContent = 'Configurazione salvata con successo';
+      toast.style.display = 'flex';
+      toast.style.alignItems = 'center';
+      setTimeout(function() { toast.style.display = 'none'; }, 2500);
+    }
+
+    function showToast(message) {
+      var toast = document.getElementById('savedToast');
+      var msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      toast.style.display = 'flex';
+      toast.style.alignItems = 'center';
+      setTimeout(function() { toast.style.display = 'none'; }, 2500);
+    }
+
+    function showRoleToast() {
+      showToast('Gestione ruoli - funzionalita disponibile nella versione completa');
+    }
+
+    var uploadRunning = false;
+    function simulateUpload() {
+      if (uploadRunning) return;
+      uploadRunning = true;
+      var icon = document.getElementById('uploadIcon');
+      var progress = document.getElementById('uploadProgress');
+      var done = document.getElementById('uploadDone');
+      var bar = document.getElementById('uploadBar');
+      var statusText = document.getElementById('uploadStatusText');
+      var zone = document.getElementById('uploadZone');
+
+      icon.style.display = 'none';
+      done.style.display = 'none';
+      progress.style.display = 'block';
+      zone.style.borderColor = 'var(--accent-blue)';
+      bar.style.width = '0%';
+
+      setTimeout(function() { bar.style.width = '25%'; statusText.textContent = 'Validazione formato file...'; }, 400);
+      setTimeout(function() { bar.style.width = '50%'; statusText.textContent = 'Lettura dei record...'; }, 1200);
+      setTimeout(function() { bar.style.width = '75%'; statusText.textContent = 'Importazione nel database...'; }, 2000);
+      setTimeout(function() { bar.style.width = '100%'; statusText.textContent = 'Finalizzazione...'; }, 2800);
+      setTimeout(function() {
+        progress.style.display = 'none';
+        done.style.display = 'block';
+        zone.style.borderColor = 'var(--accent-green)';
+        zone.style.background = 'rgba(52,199,89,0.02)';
+        showToast('File importato con successo - 2.340 record elaborati');
+        setTimeout(function() {
+          done.style.display = 'none';
+          icon.style.display = 'block';
+          zone.style.borderColor = 'var(--gray-300)';
+          zone.style.background = 'transparent';
+          uploadRunning = false;
+        }, 4000);
+      }, 3500);
+    }
+
+    function simulateExport(btn, filename, details) {
+      var origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Preparazione...';
+      btn.style.minWidth = btn.offsetWidth + 'px';
+
+      setTimeout(function() {
+        btn.textContent = 'Generazione...';
+      }, 600);
+
+      setTimeout(function() {
+        btn.textContent = 'Scaricato';
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+        btn.style.color = '#fff';
+        showToast('Download completato: ' + filename + ' (' + details + ')');
+
+        setTimeout(function() {
+          btn.textContent = origText;
+          btn.disabled = false;
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+          btn.style.color = '';
+          btn.style.minWidth = '';
+        }, 3000);
+      }, 1500);
+    }
+
+    function toggleEditTemplate(btn) {
+      var card = btn.closest('.card');
+      var preview = card.querySelector('.template-preview');
+
+      if (preview.contentEditable === 'true') {
+        // Save mode
+        preview.contentEditable = 'false';
+        preview.style.background = 'var(--gray-50)';
+        preview.style.borderColor = 'var(--gray-200)';
+        preview.style.boxShadow = 'none';
+        btn.textContent = 'Modifica Template';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-secondary');
+        showSaved();
+      } else {
+        // Edit mode
+        preview.contentEditable = 'true';
+        preview.style.background = 'var(--white)';
+        preview.style.borderColor = 'var(--accent-blue)';
+        preview.style.boxShadow = '0 0 0 3px rgba(0,113,227,0.12)';
+        preview.focus();
+        btn.textContent = 'Salva Template';
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+      }
+    }
+  </script>
+</body>
+</html>

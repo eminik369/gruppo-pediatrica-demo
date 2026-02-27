@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge Base Interna | Gruppo Pediatrica - EE Partner</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .search-hero {
+      background: var(--white);
+      padding: var(--space-3xl) 0;
+      text-align: center;
+    }
+    .search-box {
+      max-width: 640px;
+      margin: var(--space-xl) auto 0;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 18px 24px 18px 52px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-2xl);
+      font-size: 1.0625rem;
+      font-family: var(--font-text);
+      outline: none;
+      transition: all var(--transition-fast);
+      background: var(--gray-50);
+    }
+    .search-box input:focus {
+      border-color: var(--accent-purple);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(175,82,222,0.08);
+    }
+    .search-box .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-400);
+    }
+    .search-results {
+      max-width: 640px;
+      margin: var(--space-md) auto 0;
+      display: none;
+    }
+    .search-results.active { display: block; }
+    .search-result-item {
+      padding: var(--space-md) var(--space-lg);
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .search-result-item:hover {
+      border-color: var(--accent-purple);
+      box-shadow: var(--shadow-md);
+    }
+    .result-title { font-weight: 600; font-size: 0.9375rem; color: var(--gray-800); }
+    .result-snippet { font-size: 0.8125rem; color: var(--gray-500); margin-top: 4px; }
+    .result-meta { display: flex; gap: var(--space-md); margin-top: var(--space-sm); }
+    .ai-answer-box {
+      max-width: 640px;
+      margin: var(--space-lg) auto 0;
+      background: linear-gradient(135deg, rgba(175,82,222,0.04) 0%, rgba(0,113,227,0.04) 100%);
+      border: 1px solid rgba(175,82,222,0.15);
+      border-radius: var(--radius-xl);
+      padding: var(--space-lg);
+      display: none;
+    }
+    .ai-answer-box.active { display: block; animation: fadeInUp 0.4s ease; }
+    .ai-answer-header { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
+    .ai-answer-icon {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent-purple); display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 0.875rem;
+    }
+    .doc-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+    .doc-card:hover { border-color: var(--accent-purple); box-shadow: var(--shadow-md); }
+    .doc-icon {
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .doc-icon.pdf { background: rgba(255,59,48,0.08); }
+    .doc-icon.doc { background: rgba(0,113,227,0.08); }
+    .doc-icon.xls { background: rgba(52,199,89,0.08); }
+    .doc-icon.sop { background: rgba(175,82,222,0.08); }
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-md);
+    }
+    .category-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+    .category-card:hover { border-color: var(--accent-purple); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .category-card .cat-icon { margin-bottom: var(--space-sm); display: flex; justify-content: center; align-items: center; }
+    .category-card .cat-name { font-weight: 600; font-size: 0.875rem; color: var(--gray-800); }
+    .category-card .cat-count { font-size: 0.75rem; color: var(--gray-500); margin-top: 4px; }
+    .how-it-works-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--space-xl);
+    }
+    .how-step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-sm);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="disclaimer-bar">DEMO PURAMENTE ILLUSTRATIVA &mdash; Tutti i dati, i prodotti e le schermate sono completamente fittizi e simulati. Questa presentazione ha il solo scopo di offrire una prima visione concettuale di cio che si potrebbe realizzare.</div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Torna alla Piattaforma
+      </a>
+      <img src="../assets/img/logo-ee-partner-horizontal.png" alt="EE Partner" class="nav-logo">
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <p class="text-overline" style="color: var(--accent-purple);">STRUMENTO 03</p>
+      <h1 class="text-title-1">Knowledge Base Interna</h1>
+      <p class="text-body-large">
+        Sistema centralizzato di gestione della conoscenza aziendale. Un'unica barra di ricerca per trovare qualsiasi informazione, con risposte AI in linguaggio naturale.
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="disclaimer" style="margin-top: var(--space-lg);">NOTA: Tutti i documenti, le categorie e le informazioni mostrate in questa pagina sono interamente fittizi e simulati. Questa demo ha il solo scopo di illustrare le funzionalita che si potrebbero implementare nella piattaforma.</div>
+
+    <!-- Come Funziona - TOP position -->
+    <div class="card" style="margin-top: var(--space-xl);">
+      <h3 class="text-title-3 mb-lg">Come Funziona Questo Strumento</h3>
+      <div class="how-it-works-grid">
+        <div>
+          <div class="how-step-number">01</div>
+          <p class="text-headline mb-sm">Ricerca Intelligente</p>
+          <p class="text-body" style="font-size: 0.875rem;">Il dipendente digita una domanda o delle parole chiave nella barra di ricerca, esattamente come farebbe su Google. Il sistema utilizza un motore RAG (Retrieval-Augmented Generation) che comprende il significato della domanda e cerca nei 1.680+ documenti aziendali indicizzati, trovando le informazioni rilevanti anche se formulate con parole diverse.</p>
+        </div>
+        <div>
+          <div class="how-step-number">02</div>
+          <p class="text-headline mb-sm">Risposta Diretta AI</p>
+          <p class="text-body" style="font-size: 0.875rem;">Invece di restituire solo una lista di documenti, il sistema genera una risposta chiara in linguaggio naturale con il riferimento al documento fonte. Esempio: "La shelf life del PediVit D3 e 36 mesi a temperatura ambiente" (Fonte: Scheda Tecnica Rev. 4.2). Il dipendente trova la risposta in secondi, non in minuti.</p>
+        </div>
+        <div>
+          <div class="how-step-number">03</div>
+          <p class="text-headline mb-sm">Accesso Controllato</p>
+          <p class="text-body" style="font-size: 0.875rem;">Non tutti i dipendenti vedono gli stessi documenti. Il sistema applica controlli di accesso basati sul ruolo: i listini fornitori sono visibili solo agli acquisti, i dati HR solo alle risorse umane, le specifiche tecniche a produzione e qualita. Ogni ricerca rispetta automaticamente questi permessi.</p>
+        </div>
+        <div>
+          <div class="how-step-number">04</div>
+          <p class="text-headline mb-sm">Aggiornamento Continuo</p>
+          <p class="text-body" style="font-size: 0.875rem;">I dipendenti possono segnalare documenti obsoleti o errati con un click. I nuovi documenti caricati vengono indicizzati automaticamente. Il sistema impara dalle ricerche piu frequenti per migliorare la pertinenza dei risultati nel tempo, mantenendo la base di conoscenza sempre aggiornata e affidabile.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Hero -->
+    <div class="search-hero" style="padding: var(--space-2xl) 0;">
+      <div class="search-box">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Cerca documenti o fai una domanda..." oninput="handleSearch(this.value)" autocomplete="off">
+      </div>
+
+      <!-- AI Answer -->
+      <div class="ai-answer-box" id="aiAnswer">
+        <div class="ai-answer-header">
+          <div class="ai-answer-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div>
+            <span style="font-weight: 600; font-size: 0.875rem;">Risposta AI</span>
+            <span class="badge badge-purple" style="margin-left: var(--space-sm);">Generata automaticamente</span>
+          </div>
+        </div>
+        <div id="aiAnswerContent" style="font-size: 0.9375rem; line-height: 1.7; color: var(--gray-700);"></div>
+        <div id="aiAnswerSource" style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid rgba(175,82,222,0.1);"></div>
+      </div>
+
+      <!-- Search Results -->
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <!-- Categories -->
+    <div style="margin-top: var(--space-xl);">
+      <h3 class="text-title-3 mb-lg">Categorie Documentali <span style="font-weight: 400; font-size: 0.875rem; color: var(--gray-500);">(clicca una categoria per esplorare i documenti, oppure usa la barra di ricerca per cercare qualsiasi informazione)</span></h3>
+      <div class="category-grid">
+        <div class="category-card" onclick="filterCategory('specifiche')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div class="cat-name">Specifiche Prodotto</div>
+          <div class="cat-count">342 documenti</div>
+        </div>
+        <div class="category-card" onclick="filterCategory('sop')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div class="cat-name">SOPs</div>
+          <div class="cat-count">128 documenti</div>
+        </div>
+        <div class="category-card" onclick="filterCategory('compliance')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="cat-name">Compliance</div>
+          <div class="cat-count">89 documenti</div>
+        </div>
+        <div class="category-card" onclick="filterCategory('pricing')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="cat-name">Listini Prezzo</div>
+          <div class="cat-count">56 documenti</div>
+        </div>
+        <div class="category-card" onclick="filterCategory('qualita')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="cat-name">Qualita</div>
+          <div class="cat-count">215 documenti</div>
+        </div>
+        <div class="category-card" onclick="filterCategory('hr')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="cat-name">HR & Policy</div>
+          <div class="cat-count">74 documenti</div>
+        </div>
+        <div class="category-card" onclick="filterCategory('vendite')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div class="cat-name">Vendite</div>
+          <div class="cat-count">167 documenti</div>
+        </div>
+        <div class="category-card" onclick="filterCategory('fornitori')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <div class="cat-name">Fornitori</div>
+          <div class="cat-count">93 documenti</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Documents -->
+    <div style="margin-top: var(--space-2xl);">
+      <div class="flex items-center justify-between mb-lg">
+        <h3 class="text-title-3">Documenti Recenti</h3>
+        <span class="text-caption">1.680 documenti totali</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+        <div class="doc-card">
+          <div class="doc-icon pdf">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div style="flex: 1;">
+            <div class="result-title">Scheda Tecnica PediVit D3 - Rev. 4.2</div>
+            <div class="result-meta">
+              <span class="badge badge-red" style="font-size: 0.6875rem;">PDF</span>
+              <span class="text-caption">Specifiche Prodotto</span>
+              <span class="text-caption">Aggiornato 3 giorni fa</span>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon doc">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div style="flex: 1;">
+            <div class="result-title">Policy Resi e Rimborsi - Aggiornamento Febbraio 2026</div>
+            <div class="result-meta">
+              <span class="badge badge-blue" style="font-size: 0.6875rem;">DOCX</span>
+              <span class="text-caption">Vendite</span>
+              <span class="text-caption">Aggiornato 1 settimana fa</span>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon xls">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div style="flex: 1;">
+            <div class="result-title">Listino Prezzi Q1 2026 - Canale Farmacia</div>
+            <div class="result-meta">
+              <span class="badge badge-green" style="font-size: 0.6875rem;">XLSX</span>
+              <span class="text-caption">Listini Prezzo</span>
+              <span class="text-caption">Aggiornato 2 settimane fa</span>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon sop">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#AF52DE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div style="flex: 1;">
+            <div class="result-title">SOP-QC-014: Procedura Test Microbiologici Batch</div>
+            <div class="result-meta">
+              <span class="badge badge-purple" style="font-size: 0.6875rem;">SOP</span>
+              <span class="text-caption">Qualita</span>
+              <span class="text-caption">Aggiornato 1 mese fa</span>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid" style="margin-top: var(--space-2xl);">
+      <div class="stat-card">
+        <div class="stat-label">Documenti Indicizzati</div>
+        <div class="stat-value">1.680</div>
+        <p class="text-caption mt-sm">12 categorie</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tempo Ricerca Medio</div>
+        <div class="stat-value">4 min</div>
+        <p class="text-caption mt-sm">vs 38 min precedenti</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tasso di Adozione</div>
+        <div class="stat-value">87%</div>
+        <p class="text-caption mt-sm">entro 3 settimane</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Errori Ordini Ridotti</div>
+        <div class="stat-value">-75%</div>
+        <p class="text-caption mt-sm">da 3-4/mese a &lt;1/mese</p>
+      </div>
+    </div>
+
+    <div style="margin-bottom: var(--space-3xl);"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <img src="../assets/img/logo-ee-partner.png" alt="EE Partner" class="footer-logo">
+      <p>Demo concettuale a scopo puramente illustrativo &mdash; Tutti i dati, i prodotti e le metriche sono fittizi e simulati &mdash; Prima visione di cio che si potrebbe realizzare</p>
+      <p style="margin-top: var(--space-sm);">&copy; 2026 EE Partner. Tutti i diritti riservati.</p>
+    </div>
+  </footer>
+
+  <script src="../js/openai-helper.js"></script>
+  <script>
+    var KB_SYSTEM_PROMPT = 'Sei l\'assistente AI della Knowledge Base interna di Gruppo Pediatrica. ' + GP_CONTEXT + '\n\nISTRUZIONI AGGIUNTIVE:\n- Rispondi come se stessi cercando nei documenti aziendali interni\n- Cita SEMPRE un documento fonte fittizio specifico (es. "Fonte: Scheda Tecnica PediVit D3 Rev. 4.2", "Fonte: SOP-QC-014", "Fonte: Listino Prezzi Q1 2026")\n- Risposte dirette e pratiche, come se il dipendente cercasse informazioni operative\n- Se la domanda non riguarda Gruppo Pediatrica, rispondi comunque in modo cortese spiegando che il sistema e specializzato sui documenti aziendali';
+
+    var searchData = {
+      'policy resi': {
+        answer: 'La policy resi di Gruppo Pediatrica prevede che i prodotti possano essere restituiti entro <strong>30 giorni</strong> dalla consegna, a condizione che siano nella confezione originale integra e non aperti. Per i dispositivi medici, il termine e esteso a <strong>60 giorni</strong>. Il rimborso viene processato entro 14 giorni lavorativi dalla ricezione del reso.',
+        source: 'Policy Resi e Rimborsi - Aggiornamento Febbraio 2026',
+        results: [
+          { title: 'Policy Resi e Rimborsi - Agg. Feb 2026', snippet: 'Procedura completa per la gestione dei resi...', type: 'DOCX', cat: 'Vendite' },
+          { title: 'Template Email Conferma Reso', snippet: 'Template standardizzato per comunicazione al cliente...', type: 'DOCX', cat: 'Vendite' }
+        ]
+      },
+      'shelf life pedivit': {
+        answer: 'La <strong>shelf life del PediVit D3</strong> e di <strong>36 mesi</strong> dalla data di produzione se conservato a temperatura ambiente (15-25\u00B0C) e al riparo dalla luce. In climi tropicali (>30\u00B0C), la shelf life si riduce a <strong>24 mesi</strong>. Dopo l\'apertura, il prodotto va utilizzato entro 3 mesi.',
+        source: 'Scheda Tecnica PediVit D3 - Rev. 4.2',
+        results: [
+          { title: 'Scheda Tecnica PediVit D3 - Rev. 4.2', snippet: 'Specifiche complete del prodotto, conservazione...', type: 'PDF', cat: 'Specifiche Prodotto' },
+          { title: 'Studi di Stabilita PediVit D3', snippet: 'Risultati dei test di stabilita accelerata...', type: 'PDF', cat: 'Qualita' }
+        ]
+      },
+      'listino farmacia': {
+        answer: 'Il <strong>listino prezzi Q1 2026 per il canale Farmacia</strong> e stato aggiornato il 15 gennaio 2026. Le principali variazioni rispetto al Q4 2025: PediVit D3 invariato a &euro;12,90, PediFlor adeguato a &euro;15,50 (+3%), nuova referenza PediCalm Gocce inserita a &euro;16,80. Sconti volume: 5% oltre 50 pezzi, 10% oltre 100 pezzi.',
+        source: 'Listino Prezzi Q1 2026 - Canale Farmacia',
+        results: [
+          { title: 'Listino Prezzi Q1 2026 - Canale Farmacia', snippet: 'Listino aggiornato con tutte le referenze...', type: 'XLSX', cat: 'Listini Prezzo' },
+          { title: 'Listino Prezzi Q1 2026 - Canale Distributori', snippet: 'Condizioni speciali per distributori...', type: 'XLSX', cat: 'Listini Prezzo' }
+        ]
+      },
+      'procedura test microbiologici': {
+        answer: 'La procedura per i <strong>test microbiologici dei batch</strong> (SOP-QC-014) prevede 5 fasi: 1) Campionamento secondo schema CFR 21; 2) Preparazione terreni di coltura; 3) Incubazione a 35\u00B0C per 48h; 4) Lettura risultati e conteggio UFC; 5) Validazione e rilascio. I limiti di accettazione sono: &lt;100 UFC/g per conta totale, assenza di E.coli e Salmonella.',
+        source: 'SOP-QC-014: Procedura Test Microbiologici Batch',
+        results: [
+          { title: 'SOP-QC-014: Procedura Test Microbiologici', snippet: 'Procedura standard per il controllo microbiologico...', type: 'SOP', cat: 'Qualita' },
+          { title: 'Registro Test Microbiologici 2026', snippet: 'Log dei risultati dei test per batch...', type: 'XLSX', cat: 'Qualita' }
+        ]
+      }
+    };
+
+    var searchTimeout = null;
+    var chatHistory = [];
+
+    function handleSearch(value) {
+      clearTimeout(searchTimeout);
+      var resultsDiv = document.getElementById('searchResults');
+      var answerDiv = document.getElementById('aiAnswer');
+
+      if (value.length < 3) {
+        resultsDiv.classList.remove('active');
+        answerDiv.classList.remove('active');
+        return;
+      }
+
+      // Check pre-programmed responses first
+      var key = Object.keys(searchData).find(function(k) { return value.toLowerCase().includes(k); });
+      if (key) {
+        showPreProgrammedResult(key);
+        return;
+      }
+
+      // Debounce then call AI
+      searchTimeout = setTimeout(function() {
+        callAISearch(value);
+      }, 800);
+    }
+
+    function showPreProgrammedResult(key) {
+      var data = searchData[key];
+      var answerDiv = document.getElementById('aiAnswer');
+      var resultsDiv = document.getElementById('searchResults');
+
+      document.getElementById('aiAnswerContent').innerHTML = data.answer;
+      document.getElementById('aiAnswerSource').innerHTML = '<span class="text-caption">Fonte: <strong>' + data.source + '</strong></span>';
+      answerDiv.classList.add('active');
+
+      var html = '';
+      data.results.forEach(function(r) {
+        html += '<div class="search-result-item"><div class="result-title">' + r.title + '</div><div class="result-snippet">' + r.snippet + '</div><div class="result-meta"><span class="badge badge-gray" style="font-size:0.6875rem">' + r.type + '</span><span class="text-caption">' + r.cat + '</span></div></div>';
+      });
+      resultsDiv.innerHTML = html;
+      resultsDiv.classList.add('active');
+    }
+
+    async function callAISearch(query) {
+      var answerDiv = document.getElementById('aiAnswer');
+      var contentDiv = document.getElementById('aiAnswerContent');
+      var sourceDiv = document.getElementById('aiAnswerSource');
+
+      // Show loading
+      answerDiv.classList.add('active');
+      contentDiv.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:var(--gray-500);"><div class="spinner" style="width:18px;height:18px;border-width:2px;"></div> Ricerca in corso nei documenti aziendali...</div>';
+      sourceDiv.innerHTML = '';
+
+      chatHistory.push({ role: 'user', content: query });
+
+      var response = await callAI(KB_SYSTEM_PROMPT, chatHistory);
+
+      if (response) {
+        chatHistory.push({ role: 'assistant', content: response });
+        contentDiv.innerHTML = response;
+        sourceDiv.innerHTML = '<span class="text-caption">Risposta generata dall\'AI sulla base dei documenti aziendali indicizzati</span>';
+      } else {
+        contentDiv.innerHTML = 'Si e verificato un errore nella ricerca. Riprova.';
+        sourceDiv.innerHTML = '';
+      }
+
+      // Also show some fake document results
+      showGenericResults(query);
+    }
+
+    function showGenericResults(query) {
+      var resultsDiv = document.getElementById('searchResults');
+      var docTypes = ['PDF', 'DOCX', 'XLSX', 'SOP'];
+      var categories = ['Specifiche Prodotto', 'SOPs', 'Compliance', 'Qualita', 'Vendite', 'HR & Policy'];
+      var badgeClasses = { 'PDF': 'badge-red', 'DOCX': 'badge-blue', 'XLSX': 'badge-green', 'SOP': 'badge-purple' };
+
+      var queryWords = query.split(' ').filter(function(w) { return w.length > 3; });
+      var titleBase = queryWords.length > 0 ? queryWords.slice(0, 3).join(' ') : query;
+
+      var fakeResults = [
+        {
+          title: 'Documentazione - ' + titleBase.charAt(0).toUpperCase() + titleBase.slice(1),
+          snippet: 'Documento aziendale relativo alla ricerca effettuata...',
+          type: docTypes[Math.floor(Math.random() * docTypes.length)],
+          cat: categories[Math.floor(Math.random() * categories.length)]
+        },
+        {
+          title: 'Report Interno - ' + titleBase.charAt(0).toUpperCase() + titleBase.slice(1),
+          snippet: 'Report e analisi correlati alla query di ricerca...',
+          type: docTypes[Math.floor(Math.random() * docTypes.length)],
+          cat: categories[Math.floor(Math.random() * categories.length)]
+        },
+        {
+          title: 'Procedura Operativa - ' + titleBase.charAt(0).toUpperCase() + titleBase.slice(1),
+          snippet: 'Procedura standard e linee guida operative...',
+          type: 'SOP',
+          cat: 'SOPs'
+        }
+      ];
+
+      var html = '<div style="margin-top: var(--space-sm); margin-bottom: var(--space-xs);"><span class="text-caption" style="font-weight: 600; color: var(--gray-600);">Risultati correlati</span></div>';
+      fakeResults.forEach(function(r) {
+        var badgeClass = badgeClasses[r.type] || 'badge-gray';
+        html += '<div class="search-result-item"><div class="result-title">' + r.title + '</div><div class="result-snippet">' + r.snippet + '</div><div class="result-meta"><span class="badge ' + badgeClass + '" style="font-size:0.6875rem">' + r.type + '</span><span class="text-caption">' + r.cat + '</span></div></div>';
+      });
+      resultsDiv.innerHTML = html;
+      resultsDiv.classList.add('active');
+    }
+
+    function filterCategory(cat) {
+      var searchInput = document.getElementById('searchInput');
+      var queries = {
+        'specifiche': 'Mostrami i documenti delle specifiche prodotto',
+        'sop': 'Quali sono le procedure operative standard?',
+        'compliance': 'Documenti di compliance regolatoria',
+        'pricing': 'Listini prezzi aggiornati',
+        'qualita': 'Documenti del reparto qualita',
+        'hr': 'Policy aziendali e documenti HR',
+        'vendite': 'Report e documenti commerciali',
+        'fornitori': 'Documentazione fornitori'
+      };
+      searchInput.value = queries[cat] || cat;
+      searchInput.focus();
+      handleSearch(queries[cat] || cat);
+    }
+  </script>
+</body>
+</html>

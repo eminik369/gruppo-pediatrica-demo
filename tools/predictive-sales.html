@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Intelligence Predittiva | Gruppo Pediatrica - EE Partner</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .chart-bar-group { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding: var(--space-md) 0; }
+    .chart-bar {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      min-width: 24px;
+      transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      cursor: pointer;
+    }
+    .chart-bar:hover { opacity: 0.85; }
+    .chart-bar .bar-label {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.625rem;
+      color: var(--gray-500);
+      white-space: nowrap;
+    }
+    .chart-bar .bar-value {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      white-space: nowrap;
+    }
+    .chart-legend { display: flex; gap: var(--space-lg); margin-top: var(--space-xl); }
+    .legend-item { display: flex; align-items: center; gap: var(--space-sm); font-size: 0.8125rem; color: var(--gray-600); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+    .ai-chat {
+      background: var(--gray-50);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      max-height: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+    .ai-chat-header {
+      padding: var(--space-md) var(--space-lg);
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .ai-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 0.75rem; font-weight: 700;
+    }
+    .ai-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chat-msg {
+      max-width: 85%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      animation: fadeInUp 0.3s ease;
+    }
+    .chat-msg.user {
+      background: var(--navy);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.ai {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      color: var(--gray-700);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .ai-chat-input {
+      padding: var(--space-md) var(--space-lg);
+      background: var(--white);
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      gap: var(--space-sm);
+    }
+    .ai-chat-input input {
+      flex: 1;
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius-full);
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      outline: none;
+      font-family: var(--font-text);
+    }
+    .ai-chat-input input:focus { border-color: var(--accent-blue); }
+    .quick-questions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); }
+    .quick-q {
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--gray-300);
+      background: var(--white);
+      font-size: 0.75rem;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: var(--font-text);
+    }
+    .quick-q:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+    .deal-score {
+      display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      font-size: 0.8125rem; font-weight: 700;
+    }
+    .deal-score.high { background: rgba(52,199,89,0.1); color: #1B9E3E; }
+    .deal-score.medium { background: rgba(255,149,0,0.1); color: #C77700; }
+    .deal-score.low { background: rgba(255,59,48,0.1); color: #D70015; }
+    .confidence-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: var(--radius-full);
+      font-size: 0.6875rem; font-weight: 600;
+    }
+    .demo-grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl);
+    }
+    @media (max-width: 900px) { .demo-grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="disclaimer-bar">
+    DEMO PURAMENTE ILLUSTRATIVA &mdash; Tutti i dati, i prodotti e le schermate sono completamente fittizi e simulati. Questa presentazione ha il solo scopo di offrire una prima visione concettuale di cio che si potrebbe realizzare.
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Torna alla Piattaforma
+      </a>
+      <img src="../assets/img/logo-ee-partner-horizontal.png" alt="EE Partner" class="nav-logo">
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <p class="text-overline" style="color: var(--accent-blue);">STRUMENTO 02</p>
+      <h1 class="text-title-1">Sales Intelligence Predittiva</h1>
+      <p class="text-body-large">
+        Strumento di supporto decisionale strategico che combina analisi predittiva con l'esperienza del direttore vendite. Non sostituisce il giudizio umano: lo potenzia.
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="disclaimer" style="margin-top: var(--space-lg);">
+      NOTA: Tutti i dati, i clienti, le previsioni e le metriche mostrate in questa pagina sono interamente fittizi e simulati. Questa demo ha il solo scopo di illustrare le funzionalita che si potrebbero implementare nella piattaforma.
+    </div>
+
+    <!-- Come Funziona - MOVED TO TOP -->
+    <div class="card" style="margin-top: var(--space-xl);">
+      <h3 class="text-title-3 mb-md">Come Funziona Questo Strumento</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-xl);">
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">01</div>
+          <p class="text-headline mb-sm">Step 1: Integrazione Dati</p>
+          <p class="text-body" style="font-size: 0.875rem;">Il sistema raccoglie e consolida automaticamente tutti i dati commerciali dell'azienda: ordini dal CRM, email scambiate con i clienti, storico meeting e margini per prodotto. Tutto viene unificato in un unico data warehouse, eliminando la necessita di incrociare manualmente fogli Excel e report diversi.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">02</div>
+          <p class="text-headline mb-sm">Step 2: Modello Predittivo</p>
+          <p class="text-body" style="font-size: 0.875rem;">Un algoritmo di machine learning analizza 23 variabili per ogni opportunita commerciale: eta del deal, frequenza comunicazione, settore del cliente, categoria prodotto, win rate storico, stagionalita e molto altro. Il risultato e un punteggio di probabilita di chiusura (0-100) per ogni trattativa aperta.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">03</div>
+          <p class="text-headline mb-sm">Step 3: Validazione Umana</p>
+          <p class="text-body" style="font-size: 0.875rem;">Le previsioni AI non sostituiscono il giudizio del Direttore Vendite: lo potenziano. Il manager puo sovrascrivere o aggiustare qualsiasi punteggio basandosi sulla sua conoscenza diretta del cliente. Il sistema apprende dalle correzioni e migliora nel tempo, combinando dati quantitativi con esperienza qualitativa.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">04</div>
+          <p class="text-headline mb-sm">Step 4: Assistente Conversazionale</p>
+          <p class="text-body" style="font-size: 0.875rem;">Il Direttore Vendite puo interrogare il sistema in linguaggio naturale, ad esempio: "Dove dovremmo concentrare gli sforzi?", "Quali clienti rischiano di ridurre gli ordini?". L'assistente risponde con analisi motivate, citando i dati e indicando il livello di confidenza della risposta.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="stat-grid" style="margin-top: var(--space-xl);">
+      <div class="stat-card">
+        <div class="stat-label">Previsione Q2 2026</div>
+        <div class="stat-value">&euro;4,8M</div>
+        <div class="confidence-badge" style="background: rgba(52,199,89,0.1); color: #1B9E3E; margin-top: var(--space-sm);">Confidenza: 86%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pipeline Attiva</div>
+        <div class="stat-value">&euro;7,2M</div>
+        <p class="text-caption mt-sm">142 opportunita aperte</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Deal a Rischio</div>
+        <div class="stat-value" style="color: var(--accent-orange);">17</div>
+        <p class="text-caption mt-sm">Intervento suggerito</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Upsell Identificati</div>
+        <div class="stat-value" style="color: var(--accent-green);">&euro;890K</div>
+        <p class="text-caption mt-sm">Opportunita esistenti</p>
+      </div>
+    </div>
+
+    <!-- Revenue Chart + Deal Scoring -->
+    <div class="demo-grid-2" style="margin-top: var(--space-xl);">
+      <div class="card">
+        <div class="chart-header">
+          <h3 class="text-headline">Andamento Revenue</h3>
+          <div class="tabs" style="width: auto;">
+            <button class="tab active" style="font-size: 0.75rem;">Trimestrale</button>
+            <button class="tab" style="font-size: 0.75rem;">Mensile</button>
+          </div>
+        </div>
+        <div class="chart-bar-group" style="padding-bottom: var(--space-xl);">
+          <div class="chart-bar" style="height: 55%; background: var(--navy);">
+            <span class="bar-value">&euro;3,2M</span><span class="bar-label">Q1 '25</span>
+          </div>
+          <div class="chart-bar" style="height: 62%; background: var(--navy);">
+            <span class="bar-value">&euro;3,6M</span><span class="bar-label">Q2 '25</span>
+          </div>
+          <div class="chart-bar" style="height: 58%; background: var(--navy);">
+            <span class="bar-value">&euro;3,4M</span><span class="bar-label">Q3 '25</span>
+          </div>
+          <div class="chart-bar" style="height: 72%; background: var(--navy);">
+            <span class="bar-value">&euro;4,2M</span><span class="bar-label">Q4 '25</span>
+          </div>
+          <div class="chart-bar" style="height: 78%; background: var(--navy);">
+            <span class="bar-value">&euro;4,5M</span><span class="bar-label">Q1 '26</span>
+          </div>
+          <div class="chart-bar" style="height: 82%; background: linear-gradient(180deg, var(--accent-blue) 0%, var(--navy) 100%); border: 2px dashed var(--accent-blue);">
+            <span class="bar-value" style="color: var(--accent-blue);">&euro;4,8M*</span><span class="bar-label">Q2 '26</span>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background: var(--navy);"></div> Consuntivo</div>
+          <div class="legend-item"><div class="legend-dot" style="background: var(--accent-blue);"></div> Previsione AI</div>
+        </div>
+      </div>
+
+      <!-- Deal Scoring -->
+      <div class="card">
+        <h3 class="text-headline mb-lg">Scoring Opportunita AI</h3>
+        <p class="text-caption mb-md">Il modello assegna un punteggio di probabilita di chiusura basato su 23 variabili</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Cliente</th><th>Valore</th><th>Score</th><th>Stato</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Dist. MedItalia</strong><br><span class="text-caption">Milano</span></td>
+                <td>&euro;185K</td>
+                <td><div class="deal-score high">92</div></td>
+                <td><span class="badge badge-green">In chiusura</span></td>
+              </tr>
+              <tr>
+                <td><strong>Farma Network</strong><br><span class="text-caption">Roma</span></td>
+                <td>&euro;124K</td>
+                <td><div class="deal-score high">87</div></td>
+                <td><span class="badge badge-green">In negoziazione</span></td>
+              </tr>
+              <tr>
+                <td><strong>Cliniche Unite</strong><br><span class="text-caption">Napoli</span></td>
+                <td>&euro;96K</td>
+                <td><div class="deal-score medium">64</div></td>
+                <td><span class="badge badge-orange">Proposta inviata</span></td>
+              </tr>
+              <tr>
+                <td><strong>BabyHealth Dist.</strong><br><span class="text-caption">Torino</span></td>
+                <td>&euro;78K</td>
+                <td><div class="deal-score low">38</div></td>
+                <td><span class="badge badge-red">A rischio</span></td>
+              </tr>
+              <tr>
+                <td><strong>Farma Plus</strong><br><span class="text-caption">Firenze</span></td>
+                <td>&euro;52K</td>
+                <td><div class="deal-score medium">55</div></td>
+                <td><span class="badge badge-orange">In stallo</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Assistant -->
+    <div style="margin-top: var(--space-xl);">
+      <h3 class="text-title-3 mb-md">Assistente AI per il Direttore Vendite</h3>
+      <p class="text-body mb-lg">Poni domande in linguaggio naturale e ricevi risposte basate sui dati interni dell'azienda, con ragionamento e livello di confidenza.</p>
+
+      <div class="ai-chat" style="max-height: 480px;">
+        <div class="ai-chat-header">
+          <div class="ai-avatar">AI</div>
+          <div>
+            <div style="font-weight: 600; font-size: 0.875rem;">Sales Intelligence Assistant</div>
+            <div style="font-size: 0.75rem; color: var(--gray-500);">Basato sui dati di Gruppo Pediatrica</div>
+          </div>
+        </div>
+        <div class="ai-chat-messages" id="chatMessages">
+          <div class="chat-msg ai">
+            Buongiorno. Sono il tuo assistente di Sales Intelligence. Posso analizzare trend di vendita, performance prodotti, andamento clienti e opportunita. Come posso aiutarti?
+          </div>
+        </div>
+        <div>
+          <div class="quick-questions" style="padding: 0 var(--space-lg);">
+            <button class="quick-q" onclick="askQuestion('Quali clienti rischiano di ridurre gli ordini il prossimo trimestre?')">Clienti a rischio riduzione ordini?</button>
+            <button class="quick-q" onclick="askQuestion('Quale categoria prodotto ha il momentum in calo?')">Categorie in calo?</button>
+            <button class="quick-q" onclick="askQuestion('Dove dovremmo concentrare gli sforzi vendita?')">Focus vendite suggerito?</button>
+            <button class="quick-q" onclick="askQuestion('Quale regione ha potenziale inespresso?')">Regioni con potenziale?</button>
+          </div>
+          <div class="ai-chat-input">
+            <input type="text" id="chatInput" placeholder="Fai una domanda..." onkeydown="if(event.key==='Enter')sendMessage()">
+            <button class="btn btn-primary btn-sm" onclick="sendMessage()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance by Product & Region -->
+    <div class="demo-grid-2" style="margin-top: var(--space-xl);">
+      <div class="card">
+        <h3 class="text-headline mb-lg">Performance per Prodotto</h3>
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span class="text-caption">PediVit D3</span>
+              <span class="text-caption" style="font-weight: 600;">&euro;1,1M</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill navy" style="width: 88%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span class="text-caption">PediFlor</span>
+              <span class="text-caption" style="font-weight: 600;">&euro;920K</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill navy" style="width: 74%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span class="text-caption">PediImmuno Plus</span>
+              <span class="text-caption" style="font-weight: 600;">&euro;780K</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill blue" style="width: 62%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span class="text-caption">MammaFer</span>
+              <span class="text-caption" style="font-weight: 600;">&euro;540K</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill blue" style="width: 43%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span class="text-caption">PediOmega 3</span>
+              <span class="text-caption" style="font-weight: 600;">&euro;480K</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill green" style="width: 38%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span class="text-caption">NasalPed Spray</span>
+              <span class="text-caption" style="font-weight: 600;">&euro;320K</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill green" style="width: 26%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="text-headline mb-lg">Performance per Regione</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Regione</th><th>Revenue</th><th>Trend</th><th>Opportunita</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Lombardia</strong></td>
+                <td>&euro;1,4M</td>
+                <td><span class="stat-change positive">+12%</span></td>
+                <td><span class="badge badge-green">Alta</span></td>
+              </tr>
+              <tr>
+                <td><strong>Lazio</strong></td>
+                <td>&euro;980K</td>
+                <td><span class="stat-change positive">+8%</span></td>
+                <td><span class="badge badge-green">Alta</span></td>
+              </tr>
+              <tr>
+                <td><strong>Campania</strong></td>
+                <td>&euro;720K</td>
+                <td><span class="stat-change positive">+3%</span></td>
+                <td><span class="badge badge-orange">Media</span></td>
+              </tr>
+              <tr>
+                <td><strong>Piemonte</strong></td>
+                <td>&euro;560K</td>
+                <td><span class="stat-change negative">-2%</span></td>
+                <td><span class="badge badge-blue">Espansione</span></td>
+              </tr>
+              <tr>
+                <td><strong>Toscana</strong></td>
+                <td>&euro;480K</td>
+                <td><span class="stat-change positive">+15%</span></td>
+                <td><span class="badge badge-green">Alta</span></td>
+              </tr>
+              <tr>
+                <td><strong>Emilia-Romagna</strong></td>
+                <td>&euro;390K</td>
+                <td><span class="stat-change negative">-5%</span></td>
+                <td><span class="badge badge-purple">Analisi</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <img src="../assets/img/logo-ee-partner.png" alt="EE Partner" class="footer-logo">
+      <p>Demo concettuale a scopo puramente illustrativo &mdash; Tutti i dati, i prodotti e le metriche sono fittizi e simulati &mdash; Prima visione di cio che si potrebbe realizzare</p>
+      <p style="margin-top: var(--space-sm);">&copy; 2026 EE Partner. Tutti i diritti riservati.</p>
+    </div>
+  </footer>
+
+  <script src="../js/openai-helper.js"></script>
+  <script>
+    const aiResponses = {
+      'Quali clienti rischiano di ridurre gli ordini il prossimo trimestre?': 'Basandomi sull\'analisi degli ultimi 4 trimestri, ho identificato <strong>3 clienti chiave</strong> con segnali di riduzione:\n\n<strong>1. Dist. Farmaceutica Nord</strong> (Torino) - Frequenza ordini in calo del 40% negli ultimi 90 giorni. Il volume medio e sceso da 120 a 72 unita. <em>Confidenza: 82%</em>\n\n<strong>2. Farmacie Riunite Centro</strong> (Roma) - Nessun ordine di PediImmuno Plus negli ultimi 2 cicli, prodotto che rappresentava il 35% del loro volume. <em>Confidenza: 76%</em>\n\n<strong>3. Distribuzione Salus</strong> (Milano) - Comunicazioni ridotte, ultimo meeting cancellato. Il pattern corrisponde a clienti che storicamente hanno ridotto del 50%+. <em>Confidenza: 71%</em>\n\n<strong>Suggerimento:</strong> Prioritizzare un contatto diretto con il Dist. Farmaceutica Nord questa settimana - il pattern indica che un intervento tempestivo ha un tasso di successo del 68%.',
+      'Quale categoria prodotto ha il momentum in calo?': 'Analizzando i trend delle ultime 12 settimane:\n\n<strong>Dispositivi medici pediatrici</strong> mostrano un rallentamento. Il tasso di crescita e sceso dal +8% al +1,5% trimestre su trimestre.\n\nIn particolare:\n- <strong>NasalPed Spray</strong>: -12% vs trimestre precedente\n- <strong>PediTherm</strong>: -7% vs trimestre precedente\n\nLa stagionalita spiega parte del calo (fine stagione influenzale), ma il pattern e piu pronunciato del previsto basandomi sui dati storici.\n\n<strong>Al contrario</strong>, gli <strong>integratori nutrizionali</strong> mantengono momentum positivo, trainati da PediVit D3 (+15%) e PediFlor (+11%).\n\n<em>Confidenza dell\'analisi: 84%</em>',
+      'Dove dovremmo concentrare gli sforzi vendita?': 'Basandomi sull\'analisi multi-fattore (penetrazione, crescita, marginalita, potenziale):\n\n<strong>Top 3 aree di focus suggerite:</strong>\n\n<strong>1. Toscana</strong> - Crescita del +15% ma penetrazione ancora bassa (solo 23% delle farmacie). Alto potenziale di espansione con effort contenuto.\n\n<strong>2. Lombardia - segmento cliniche</strong> - Le cliniche pediatriche rappresentano solo il 12% del revenue lombardo, ma hanno un valore medio ordine 3,2x superiore alle farmacie.\n\n<strong>3. Campania - prodotti MammaFer</strong> - La linea mamma ha penetrazione minima in Campania (4%) nonostante un bacino demografico favorevole.\n\n<strong>Evitare</strong> investimenti aggiuntivi in Emilia-Romagna fino a chiarimento del trend negativo in corso.\n\n<em>Confidenza: 79%</em>',
+      'Quale regione ha potenziale inespresso?': 'Confrontando i dati di penetrazione con il potenziale di mercato stimato:\n\n<strong>1. Sicilia</strong> - Revenue attuale: &euro;180K. Potenziale stimato: &euro;520K. La regione ha una popolazione pediatrica elevata ma solo 34 clienti attivi. Penetrazione: 11%.\n\n<strong>2. Veneto</strong> - Revenue attuale: &euro;290K. Potenziale stimato: &euro;680K. Alta densita di farmacie ma bassa awareness del brand Pediatrica Specialist.\n\n<strong>3. Puglia</strong> - Revenue attuale: &euro;150K. Potenziale stimato: &euro;410K. Nessun rappresentante dedicato attualmente nella regione.\n\nComplessivamente, queste 3 regioni rappresentano un <strong>potenziale inespresso di circa &euro;990K</strong> in revenue annuale.\n\n<em>Confidenza: 73% - basata su stime di mercato e dati demografici ISTAT</em>'
+    };
+
+    const SALES_SYSTEM_PROMPT = GP_CONTEXT + '\n\nSei l\'assistente AI del Direttore Vendite di Gruppo Pediatrica. Rispondi con analisi dettagliate basate sui dati aziendali. Includi sempre un livello di confidenza nelle tue risposte. Formatta con tag HTML (<strong>, <em>, <br>).';
+
+    function generateLocalResponse(text) {
+      var t = text.toLowerCase();
+      if (t.includes('ciao') || t.includes('buongiorno') || t.includes('salve') || t.includes('hey')) {
+        return 'Buongiorno! Sono il tuo assistente di Sales Intelligence per Gruppo Pediatrica. Posso aiutarti con:<br><br><strong>1. Analisi trend di vendita</strong> - Revenue per prodotto, regione, canale<br><strong>2. Scoring opportunita</strong> - Probabilita di chiusura delle trattative<br><strong>3. Previsioni</strong> - Forecast trimestrale con livello di confidenza<br><strong>4. Clienti a rischio</strong> - Identificazione e suggerimenti di intervento<br><br>Prova a chiedere: <em>"Quali clienti rischiano di ridurre gli ordini?"</em> oppure <em>"Dove dovremmo concentrare gli sforzi vendita?"</em>';
+      }
+      if (t.includes('revenue') || t.includes('fatturato') || t.includes('vendite')) {
+        return 'Ecco un riepilogo del <strong>revenue di Gruppo Pediatrica</strong>:<br><br><strong>Revenue totale YTD:</strong> \u20AC4,5M (+18% vs anno precedente)<br><strong>Top prodotto:</strong> PediVit D3 con \u20AC1,1M<br><strong>Top regione:</strong> Lombardia con \u20AC1,4M (+12%)<br><strong>Valore medio ordine:</strong> \u20AC58,10 (+23% grazie a cross-selling)<br><strong>Revenue cross-sell AI:</strong> \u20AC1,8M<br><br><strong>Regioni in crescita:</strong> Toscana (+15%), Lombardia (+12%), Lazio (+8%)<br><strong>Regioni in calo:</strong> Emilia-Romagna (-5%), Piemonte (-2%)<br><br><em>Confidenza: 92% - dati aggiornati in tempo reale dal CRM</em>';
+      }
+      if (t.includes('prodott') || t.includes('pedivit') || t.includes('pediflor')) {
+        return 'Analisi <strong>performance prodotti</strong> Gruppo Pediatrica:<br><br><strong>1. PediVit D3:</strong> \u20AC1,1M (+12%) - Leader di categoria, crescita costante<br><strong>2. PediFlor:</strong> \u20AC920K (+8%) - Buon momentum, trainato da farmacie<br><strong>3. PediImmuno Plus:</strong> \u20AC780K (+15%) - Crescita piu rapida della linea<br><strong>4. MammaFer:</strong> \u20AC540K (-3%) - Attenzione: 4 reclami sul gusto<br><strong>5. PediOmega 3:</strong> \u20AC480K (+22%) - Forte accelerazione<br><strong>6. NasalPed Spray:</strong> \u20AC320K (-12%) - Calo stagionale<br><br><strong>Suggerimento:</strong> Concentrare il marketing su PediImmuno Plus e PediOmega 3, i due prodotti con il momentum piu forte.<br><br><em>Confidenza: 88%</em>';
+      }
+      if (t.includes('pipeline') || t.includes('opportunit') || t.includes('deal')) {
+        return 'Panoramica <strong>pipeline vendite</strong>:<br><br><strong>Valore totale pipeline:</strong> \u20AC7,2M su 142 opportunita aperte<br><br><strong>Top opportunita per valore:</strong><br>1. Dist. MedItalia (Milano) - \u20AC185K - Score: 92 - In chiusura<br>2. Farma Network (Roma) - \u20AC124K - Score: 87 - In negoziazione<br>3. Cliniche Unite (Napoli) - \u20AC96K - Score: 64 - Proposta inviata<br><br><strong>Deal a rischio (17):</strong> BabyHealth Dist. (Score: 38) e Farma Plus (Score: 55) richiedono intervento immediato.<br><br><strong>Upsell identificati:</strong> \u20AC890K di potenziale su clienti esistenti<br><br><em>Confidenza: 85%</em>';
+      }
+      if (t.includes('churn') || t.includes('rischio') || t.includes('abbandono')) {
+        return 'Analisi <strong>rischio churn</strong> clienti:<br><br><strong>Tasso churn attuale:</strong> 6,8% (-4,2 punti percentuali vs anno precedente)<br><strong>Clienti a rischio:</strong> 847 su 12.400 attivi<br><br><strong>Principali segnali di rischio identificati:</strong><br>- Riduzione frequenza ordini >40% negli ultimi 90 giorni<br>- Nessun ordine di prodotto core negli ultimi 2 cicli<br>- Comunicazioni ridotte / meeting cancellati<br><br><strong>Azioni in corso:</strong><br>- Campagna riattivazione Tier 1: 12 clienti recuperati questa settimana (\u20AC47K revenue stimato)<br>- 31% tasso di riattivazione complessivo (3.410 clienti)<br><br><em>Confidenza: 81%</em>';
+      }
+      return 'Grazie per la domanda. Sulla base dei dati commerciali di Gruppo Pediatrica, posso confermare che:<br><br><strong>Dati chiave disponibili:</strong><br>- Revenue YTD: \u20AC4,5M (+18%)<br>- 12.400 clienti attivi su 4 canali<br>- Pipeline: \u20AC7,2M (142 opportunita)<br>- 6 linee prodotto monitorate<br><br>Per un\'analisi piu specifica, prova a chiedermi riguardo a:<br>- <em>"Performance per prodotto"</em><br>- <em>"Clienti a rischio churn"</em><br>- <em>"Pipeline e opportunita"</em><br>- <em>"Revenue per regione"</em><br><br><em>Confidenza: analisi basata sui dati CRM aggiornati in tempo reale</em>';
+    }
+
+    function askQuestion(q) {
+      document.getElementById('chatInput').value = q;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const messages = document.getElementById('chatMessages');
+      messages.innerHTML += '<div class="chat-msg user">' + text + '</div>';
+
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'chat-msg ai';
+      typingDiv.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+      messages.appendChild(typingDiv);
+      messages.scrollTop = messages.scrollHeight;
+
+      // Check pre-programmed responses first
+      if (aiResponses[text]) {
+        setTimeout(() => {
+          typingDiv.innerHTML = aiResponses[text];
+          messages.scrollTop = messages.scrollHeight;
+        }, 1500);
+        return;
+      }
+
+      // For any other query, call OpenAI via openai-helper.js
+      try {
+        var aiResult = await callAI(SALES_SYSTEM_PROMPT, [
+          { role: 'user', content: text }
+        ]);
+
+        if (aiResult) {
+          typingDiv.innerHTML = aiResult;
+        } else {
+          // Fallback: genera risposta locale intelligente
+          typingDiv.innerHTML = generateLocalResponse(text);
+        }
+        messages.scrollTop = messages.scrollHeight;
+      } catch (err) {
+        console.error('Chat error:', err);
+        typingDiv.innerHTML = generateLocalResponse(text);
+        messages.scrollTop = messages.scrollHeight;
+      }
+    }
+  </script>
+</body>
+</html>

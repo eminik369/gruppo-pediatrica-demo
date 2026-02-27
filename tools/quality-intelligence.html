@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quality Intelligence | Gruppo Pediatrica - EE Partner</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .batch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--space-sm); }
+    .batch-cell {
+      aspect-ratio: 1; border-radius: var(--radius-sm);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.6875rem; font-weight: 600; cursor: pointer;
+      transition: all var(--transition-fast); border: 2px solid transparent;
+    }
+    .batch-cell:hover { transform: scale(1.05); }
+    .batch-cell.pass { background: rgba(52,199,89,0.08); color: #1B9E3E; }
+    .batch-cell.pass:hover { border-color: var(--accent-green); }
+    .batch-cell.warn { background: rgba(255,149,0,0.08); color: #C77700; }
+    .batch-cell.warn:hover { border-color: var(--accent-orange); }
+    .batch-cell.fail { background: rgba(255,59,48,0.08); color: #D70015; }
+    .batch-cell.fail:hover { border-color: var(--accent-red); }
+    .batch-cell.testing { background: rgba(0,113,227,0.08); color: var(--accent-blue); }
+    .batch-cell .batch-id { font-size: 0.625rem; opacity: 0.7; }
+    .timeline-item {
+      display: flex; gap: var(--space-md); padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--gray-100); position: relative;
+    }
+    .timeline-item:last-child { border-bottom: none; }
+    .timeline-dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+    }
+    .demo-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); }
+    .demo-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-lg); }
+    @media (max-width: 900px) { .demo-grid-2, .demo-grid-3 { grid-template-columns: 1fr; } }
+    .gauge-container { position: relative; width: 140px; height: 70px; margin: 0 auto; }
+    .gauge-bg { fill: none; stroke: var(--gray-200); stroke-width: 12; }
+    .gauge-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1.5s ease; }
+    .gauge-label {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      font-family: var(--font-display); font-size: 1.5rem; font-weight: 700;
+    }
+    .alert-card {
+      background: rgba(255,59,48,0.03);
+      border: 1px solid rgba(255,59,48,0.15);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      display: flex; align-items: flex-start; gap: var(--space-md);
+    }
+    .alert-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,59,48,0.1); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .product-health-bar {
+      display: flex; align-items: center; gap: var(--space-md);
+      padding: var(--space-md) 0; border-bottom: 1px solid var(--gray-100);
+    }
+    .health-score {
+      width: 48px; height: 48px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; font-weight: 700;
+    }
+    .health-score.excellent { background: rgba(52,199,89,0.1); color: #1B9E3E; }
+    .health-score.good { background: rgba(0,113,227,0.1); color: var(--accent-blue); }
+    .health-score.warning { background: rgba(255,149,0,0.1); color: #C77700; }
+    .health-score.critical { background: rgba(255,59,48,0.1); color: #D70015; }
+  </style>
+</head>
+<body>
+  <div class="disclaimer-bar">DEMO PURAMENTE ILLUSTRATIVA &mdash; Tutti i dati, i prodotti e le schermate sono completamente fittizi e simulati. Questa presentazione ha il solo scopo di offrire una prima visione concettuale di cio che si potrebbe realizzare.</div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Torna alla Piattaforma
+      </a>
+      <img src="../assets/img/logo-ee-partner-horizontal.png" alt="EE Partner" class="nav-logo">
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <p class="text-overline" style="color: var(--accent-orange);">STRUMENTO 04</p>
+      <h1 class="text-title-1">Quality Intelligence</h1>
+      <p class="text-body-large">
+        Monitoraggio predittivo della qualita di produzione. Analisi dei difetti, ottimizzazione dei processi di testing e validazione data-driven dei prodotti.
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="disclaimer" style="margin-top: var(--space-lg);">NOTA: Tutti i batch, i risultati e i dati di qualita mostrati in questa pagina sono interamente fittizi e simulati. Questa demo ha il solo scopo di illustrare le funzionalita che si potrebbero implementare nella piattaforma.</div>
+
+    <!-- Come Funziona Questo Strumento -->
+    <div class="card" style="margin-top: var(--space-xl);">
+      <h3 class="text-title-3 mb-md">Come Funziona Questo Strumento</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-xl);">
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">01</div>
+          <p class="text-headline mb-sm">Analisi Predittiva dei Difetti</p>
+          <p class="text-body" style="font-size: 0.875rem;">Il sistema si collegherebbe al QMS e al LIMS di Gruppo Pediatrica per analizzare i dati storici di ogni batch di integratori pediatrici e dispositivi medici prodotti. Cercherebbe correlazioni tra le proprieta delle materie prime (ad esempio, purezza dei principi attivi, umidita delle polveri, qualita degli eccipienti), i parametri di processo (temperatura di miscelazione, tempi di granulazione, condizioni di confezionamento) e i risultati finali dei test. Quando il modello rileva una combinazione di fattori che storicamente ha portato a non conformita in prodotti simili, emetterebbe un allarme predittivo prima che il batch sia completato, consentendo interventi correttivi in tempo reale sulla linea di produzione.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">02</div>
+          <p class="text-headline mb-sm">Ispezione Visiva Automatizzata</p>
+          <p class="text-body" style="font-size: 0.875rem;">Per le linee di confezionamento di Gruppo Pediatrica, sistemi di computer vision verrebbero addestrati sulle immagini dei prodotti reali (flaconi di gocce, blister di compresse masticabili, bustine di polvere). Il sistema analizzerebbe ogni unita sulla linea, rilevando difetti superficiali, deviazioni di colore nelle compresse, anomalie nel livello di riempimento dei flaconi e difetti di sigillatura delle bustine. Ogni anomalia verrebbe catalogata, fotografata e tracciata nel sistema qualita, con un tasso di accuratezza stimato significativamente superiore rispetto all'ispezione manuale tradizionale.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">03</div>
+          <p class="text-headline mb-sm">Verifica Automatica Etichette e Conformita</p>
+          <p class="text-body" style="font-size: 0.875rem;">Dato che gli integratori pediatrici e i dispositivi medici sono soggetti a normative stringenti (Regolamento EU 2017/745 per i dispositivi, Direttiva 2002/46/CE per gli integratori), il sistema verificherebbe automaticamente ogni etichetta prodotta: accuratezza del testo relativo a dosaggi e indicazioni, leggibilita dei barcode e codici UDI, presenza delle marcature CE e di conformita regolatoria, corretto formato della data di scadenza e numero di lotto. Eventuali discrepanze verrebbero segnalate istantaneamente, bloccando il lotto prima della spedizione per evitare costosi richiami dal mercato.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">04</div>
+          <p class="text-headline mb-sm">Product Health Score</p>
+          <p class="text-body" style="font-size: 0.875rem;">Il sistema combinerebbe dati provenienti da diverse fonti interne di Gruppo Pediatrica -- vendite per canale (farmacia, parafarmacia, online), reclami clienti e segnalazioni di farmacovigilanza, tassi di reso per prodotto, risultati dei test di stabilita e dei controlli qualita batch-per-batch -- per calcolare un punteggio di "salute" complessivo (0-100) per ogni prodotto in catalogo. Prodotti con punteggio in calo verrebbero segnalati automaticamente al team qualita e al team R&D, permettendo di intervenire con riformulazioni o azioni correttive prima che i problemi si amplifichino e impattino la reputazione del marchio.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intro paragraph -->
+    <div style="margin-top: var(--space-lg); margin-bottom: var(--space-xl); padding: var(--space-lg) var(--space-xl); background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--gray-200);">
+      <p class="text-body" style="font-size: 0.9375rem; line-height: 1.7; color: var(--gray-700);">Questo strumento si collegherebbe direttamente al sistema di gestione qualita (QMS) e al sistema di gestione del laboratorio (LIMS) di Gruppo Pediatrica. Analizzerebbe automaticamente i dati di ogni batch prodotto &mdash; dalle materie prime in ingresso fino al prodotto finito &mdash; per prevedere problemi di qualita prima che si verifichino, ridurre i tempi di testing e monitorare la salute complessiva di ogni prodotto in catalogo.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this, 'tab-quality')">A. Analisi Qualita Predittiva</button>
+      <button class="tab" onclick="switchTab(this, 'tab-process')">B. Ottimizzazione Processi</button>
+      <button class="tab" onclick="switchTab(this, 'tab-validation')">C. Validazione Prodotto</button>
+    </div>
+
+    <!-- Tab A: Predictive Quality -->
+    <div id="tab-quality" class="tab-content active" style="margin-top: var(--space-xl);">
+      <div class="stat-grid mb-xl">
+        <div class="stat-card">
+          <div class="stat-label">Tasso Rilevamento Difetti</div>
+          <div class="stat-value" style="color: var(--accent-green);">91%</div>
+          <p class="text-caption mt-sm">vs 76% manuale</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ciclo QC Medio</div>
+          <div class="stat-value">4,7 gg</div>
+          <p class="text-caption mt-sm">vs 8,5 gg precedenti</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tasso Re-Testing</div>
+          <div class="stat-value" style="color: var(--accent-blue);">1,6%</div>
+          <p class="text-caption mt-sm">vs 4,2% precedente</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tasso Scarti</div>
+          <div class="stat-value" style="color: var(--accent-green);">0,9%</div>
+          <p class="text-caption mt-sm">vs 1,8% precedente</p>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-card mb-xl">
+        <div class="alert-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <p class="text-headline" style="color: var(--accent-red);">Allarme Predittivo - Batch B-2026-0892</p>
+          <p class="text-body" style="font-size: 0.875rem; margin-top: 4px;">Il modello predittivo ha rilevato una probabilita elevata (78%) di non conformita per il lotto in produzione della linea PediFlor. Il certificato di analisi della materia prima (Lotto MP-4421) mostra variabilita nell'umidita (+0,8% rispetto alla media). Si suggerisce un controllo in-process aggiuntivo.</p>
+        </div>
+      </div>
+
+      <div class="demo-grid-2">
+        <!-- Batch Status Grid -->
+        <div class="card">
+          <h3 class="text-headline mb-md">Stato Batch Correnti</h3>
+          <p class="text-caption mb-lg">Clicca su un batch per i dettagli</p>
+          <div class="batch-grid">
+            <div class="batch-cell pass" onclick="showBatchDetail('B-0887', 'pass')"><span>&#x2713;</span><span class="batch-id">B-0887</span></div>
+            <div class="batch-cell pass"><span>&#x2713;</span><span class="batch-id">B-0888</span></div>
+            <div class="batch-cell pass"><span>&#x2713;</span><span class="batch-id">B-0889</span></div>
+            <div class="batch-cell warn"><span>&#x26A0;</span><span class="batch-id">B-0890</span></div>
+            <div class="batch-cell pass"><span>&#x2713;</span><span class="batch-id">B-0891</span></div>
+            <div class="batch-cell fail"><span>&#x2717;</span><span class="batch-id">B-0892</span></div>
+            <div class="batch-cell pass"><span>&#x2713;</span><span class="batch-id">B-0893</span></div>
+            <div class="batch-cell testing"><span>&#x23F3;</span><span class="batch-id">B-0894</span></div>
+            <div class="batch-cell pass"><span>&#x2713;</span><span class="batch-id">B-0895</span></div>
+            <div class="batch-cell pass"><span>&#x2713;</span><span class="batch-id">B-0896</span></div>
+            <div class="batch-cell testing"><span>&#x23F3;</span><span class="batch-id">B-0897</span></div>
+            <div class="batch-cell pass"><span>&#x2713;</span><span class="batch-id">B-0898</span></div>
+          </div>
+          <div class="flex gap-lg mt-lg" style="flex-wrap: wrap;">
+            <div class="legend-item"><div class="legend-dot" style="background: var(--accent-green);"></div> Rilasciato</div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--accent-orange);"></div> In osservazione</div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--accent-red);"></div> Allarme</div>
+            <div class="legend-item"><div class="legend-dot" style="background: var(--accent-blue);"></div> In testing</div>
+          </div>
+        </div>
+
+        <!-- Detection Timeline -->
+        <div class="card">
+          <h3 class="text-headline mb-md">Rilevamenti AI Recenti</h3>
+          <div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--accent-red);"></div>
+              <div>
+                <p style="font-weight: 600; font-size: 0.875rem;">Anomalia umidita rilevata</p>
+                <p class="text-caption">Batch B-0892 (PediFlor) - Variabilita MP-4421 fuori range</p>
+                <p class="text-caption" style="color: var(--accent-red);">2 ore fa - Confidenza 78%</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--accent-orange);"></div>
+              <div>
+                <p style="font-weight: 600; font-size: 0.875rem;">Deviazione colore tablet</p>
+                <p class="text-caption">Batch B-0890 (PediVit D3) - Scostamento DeltaE 2,1 vs 1,5 max</p>
+                <p class="text-caption" style="color: var(--accent-orange);">5 ore fa - Confidenza 65%</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--accent-green);"></div>
+              <div>
+                <p style="font-weight: 600; font-size: 0.875rem;">Batch B-0891 rilasciato con successo</p>
+                <p class="text-caption">PediImmuno Plus - Tutti i parametri entro specifica</p>
+                <p class="text-caption" style="color: var(--accent-green);">6 ore fa</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background: var(--accent-green);"></div>
+              <div>
+                <p style="font-weight: 600; font-size: 0.875rem;">Prevenzione riuscita - Batch B-0886</p>
+                <p class="text-caption">Intervento correttivo durante produzione ha evitato non conformita</p>
+                <p class="text-caption" style="color: var(--accent-green);">Ieri - Risparmio stimato &euro;4.200</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab B: Process Optimization -->
+    <div id="tab-process" class="tab-content" style="margin-top: var(--space-xl);">
+      <h3 class="text-title-3 mb-lg">Ottimizzazione del Processo di Testing</h3>
+      <p class="text-body mb-xl">Il sistema analizza le durate dei workflow, identifica colli di bottiglia e suggerisce miglioramenti per ridurre il tempo del ciclo QC.</p>
+
+      <div class="demo-grid-3 mb-xl">
+        <div class="card text-center">
+          <div class="stat-label">Tempo Ciclo QC</div>
+          <svg width="140" height="80" viewBox="0 0 140 80" style="margin: var(--space-md) auto;">
+            <path d="M15 65 A55 55 0 0 1 125 65" class="gauge-bg"/>
+            <path d="M15 65 A55 55 0 0 1 125 65" class="gauge-fill" style="stroke: var(--accent-green); stroke-dasharray: 173; stroke-dashoffset: 78;"/>
+          </svg>
+          <div class="stat-value" style="font-size: 1.75rem;">4,7 giorni</div>
+          <p class="text-caption mt-sm">Target: 5,0 giorni</p>
+        </div>
+        <div class="card text-center">
+          <div class="stat-label">Tasso Fallimento</div>
+          <svg width="140" height="80" viewBox="0 0 140 80" style="margin: var(--space-md) auto;">
+            <path d="M15 65 A55 55 0 0 1 125 65" class="gauge-bg"/>
+            <path d="M15 65 A55 55 0 0 1 125 65" class="gauge-fill" style="stroke: var(--accent-blue); stroke-dasharray: 173; stroke-dashoffset: 160;"/>
+          </svg>
+          <div class="stat-value" style="font-size: 1.75rem;">0,9%</div>
+          <p class="text-caption mt-sm">Target: &lt;2,0%</p>
+        </div>
+        <div class="card text-center">
+          <div class="stat-label">Tasso Rilavorazione</div>
+          <svg width="140" height="80" viewBox="0 0 140 80" style="margin: var(--space-md) auto;">
+            <path d="M15 65 A55 55 0 0 1 125 65" class="gauge-bg"/>
+            <path d="M15 65 A55 55 0 0 1 125 65" class="gauge-fill" style="stroke: var(--accent-green); stroke-dasharray: 173; stroke-dashoffset: 155;"/>
+          </svg>
+          <div class="stat-value" style="font-size: 1.75rem;">1,6%</div>
+          <p class="text-caption mt-sm">Target: &lt;3,0%</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 class="text-headline mb-md">Fasi del Processo QC - Analisi Durata</h4>
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div>
+            <div class="flex justify-between mb-sm"><span class="text-caption" style="font-weight: 600;">1. Campionamento</span><span class="text-caption">0,3 giorni</span></div>
+            <div class="progress-bar" style="height: 10px;"><div class="progress-fill green" style="width: 6%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm"><span class="text-caption" style="font-weight: 600;">2. Test Chimico-Fisici</span><span class="text-caption">1,2 giorni</span></div>
+            <div class="progress-bar" style="height: 10px;"><div class="progress-fill blue" style="width: 25%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm"><span class="text-caption" style="font-weight: 600;">3. Test Microbiologici</span><span class="text-caption">2,0 giorni <span class="badge badge-orange" style="font-size: 0.625rem;">Collo di bottiglia</span></span></div>
+            <div class="progress-bar" style="height: 10px;"><div class="progress-fill orange" style="width: 42%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm"><span class="text-caption" style="font-weight: 600;">4. Ispezione Visiva (AI-Assistita)</span><span class="text-caption">0,2 giorni</span></div>
+            <div class="progress-bar" style="height: 10px;"><div class="progress-fill green" style="width: 4%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm"><span class="text-caption" style="font-weight: 600;">5. Verifica Etichettatura</span><span class="text-caption">0,1 giorni</span></div>
+            <div class="progress-bar" style="height: 10px;"><div class="progress-fill green" style="width: 2%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm"><span class="text-caption" style="font-weight: 600;">6. Revisione e Rilascio</span><span class="text-caption">0,9 giorni</span></div>
+            <div class="progress-bar" style="height: 10px;"><div class="progress-fill blue" style="width: 19%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab C: Product Validation -->
+    <div id="tab-validation" class="tab-content" style="margin-top: var(--space-xl);">
+      <h3 class="text-title-3 mb-md">Validazione Prodotto Data-Driven</h3>
+      <p class="text-body mb-xl">Il sistema combina dati di vendita, reclami, resi e risultati dei test di qualita per calcolare un punteggio di salute di ogni prodotto.</p>
+
+      <div class="card mb-xl" style="margin-bottom: var(--space-3xl);">
+        <h4 class="text-headline mb-lg">Product Health Score</h4>
+        <div class="product-health-bar">
+          <div class="health-score excellent">96</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; font-size: 0.9375rem;">PediVit D3</div>
+            <div class="text-caption">Vendite stabili, 0 reclami, tutti i batch conformi</div>
+          </div>
+          <span class="badge badge-green">Eccellente</span>
+        </div>
+        <div class="product-health-bar">
+          <div class="health-score excellent">93</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; font-size: 0.9375rem;">PediImmuno Plus</div>
+            <div class="text-caption">Crescita vendite +15%, 1 reclamo minore, batch conformi</div>
+          </div>
+          <span class="badge badge-green">Eccellente</span>
+        </div>
+        <div class="product-health-bar">
+          <div class="health-score good">84</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; font-size: 0.9375rem;">PediFlor</div>
+            <div class="text-caption">Vendite stabili, 2 reclami packaging, 1 batch in osservazione</div>
+          </div>
+          <span class="badge badge-blue">Buono</span>
+        </div>
+        <div class="product-health-bar">
+          <div class="health-score good">81</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; font-size: 0.9375rem;">PediOmega 3</div>
+            <div class="text-caption">Vendite in crescita, nessun reclamo, shelf life da monitorare</div>
+          </div>
+          <span class="badge badge-blue">Buono</span>
+        </div>
+        <div class="product-health-bar">
+          <div class="health-score warning">67</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; font-size: 0.9375rem;">MammaFer</div>
+            <div class="text-caption">4 reclami gusto, tasso resi 2,1%, necessita riformulazione</div>
+          </div>
+          <span class="badge badge-orange">Attenzione</span>
+        </div>
+        <div class="product-health-bar" style="border-bottom: none;">
+          <div class="health-score critical">52</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; font-size: 0.9375rem;">PediCalm Gocce (Nuovo)</div>
+            <div class="text-caption">Prodotto in fase lancio, 6 reclami efficacia, tasso resi 3,8%</div>
+          </div>
+          <span class="badge badge-red">Critico</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <img src="../assets/img/logo-ee-partner.png" alt="EE Partner" class="footer-logo">
+      <p>Demo concettuale a scopo puramente illustrativo &mdash; Tutti i dati, i prodotti e le metriche sono fittizi e simulati &mdash; Prima visione di cio che si potrebbe realizzare</p>
+      <p style="margin-top: var(--space-sm);">&copy; 2026 EE Partner. Tutti i diritti riservati.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchTab(btn, tabId) {
+      btn.closest('.tabs') ? btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active')) : document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+    }
+  </script>
+</body>
+</html>

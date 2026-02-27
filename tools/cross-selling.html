@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Selling Intelligente per E-Commerce | Gruppo Pediatrica - EE Partner</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .demo-section { padding: var(--space-2xl) 0; }
+    .product-rec {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--gray-50);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-200);
+      transition: all var(--transition-base);
+      cursor: pointer;
+    }
+    .product-rec:hover {
+      background: var(--white);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-green);
+    }
+    .product-rec.added {
+      background: rgba(52,199,89,0.04);
+      border-color: var(--accent-green);
+    }
+    .product-img {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .product-info { flex: 1; min-width: 0; }
+    .product-name { font-weight: 600; font-size: 0.9375rem; color: var(--gray-800); }
+    .product-reason { font-size: 0.8125rem; color: var(--gray-500); margin-top: 2px; }
+    .product-price { font-weight: 700; color: var(--gray-800); font-size: 0.9375rem; white-space: nowrap; }
+    .add-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--accent-green);
+      background: transparent;
+      color: var(--accent-green);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .add-btn:hover { background: var(--accent-green); color: white; }
+    .add-btn.added { background: var(--accent-green); color: white; pointer-events: none; }
+    .cart-items { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+    }
+    .email-preview {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .email-header {
+      background: var(--navy);
+      color: white;
+      padding: var(--space-lg);
+      text-align: center;
+    }
+    .email-body { padding: var(--space-lg); }
+    .email-product {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .email-product:last-child { border-bottom: none; }
+    .risk-meter {
+      width: 100%;
+      height: 12px;
+      background: var(--gray-200);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+    .risk-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 1s ease;
+    }
+    .demo-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+    }
+    @media (max-width: 768px) {
+      .demo-grid-2 { grid-template-columns: 1fr; }
+    }
+    .typing-indicator {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px 0;
+    }
+    .typing-indicator span {
+      width: 6px; height: 6px;
+      background: var(--gray-400);
+      border-radius: 50%;
+      animation: typingBounce 1.4s infinite;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-4px); }
+    }
+    .metric-highlight {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      border-radius: var(--radius-xl);
+      padding: var(--space-2xl);
+      color: white;
+      text-align: center;
+    }
+    .metric-highlight .stat-value { color: white; font-size: 3rem; }
+    .metric-highlight .stat-label { color: rgba(255,255,255,0.6); }
+
+    /* Step number circles */
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      letter-spacing: -0.01em;
+    }
+
+    /* Cart badge */
+    .cart-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      background: rgba(0, 113, 227, 0.08);
+      border: 1px solid rgba(0, 113, 227, 0.15);
+      border-radius: var(--radius-full);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    /* Checkout button */
+    .btn-checkout {
+      display: block;
+      width: 100%;
+      padding: 14px 24px;
+      background: var(--accent-green);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-full);
+      font-family: var(--font-text);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-align: center;
+      margin-top: var(--space-lg);
+    }
+    .btn-checkout:hover {
+      background: #2ab84e;
+      transform: scale(1.01);
+    }
+
+    /* Come Funziona steps grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+    }
+    @media (max-width: 768px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+    .step-item {
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+    .step-item p.text-body {
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+
+    /* Abandoned cart table adjustments */
+    .recovery-table td,
+    .recovery-table th {
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <!-- Disclaimer Bar -->
+  <div class="disclaimer-bar">
+    DEMO PURAMENTE ILLUSTRATIVA &mdash; Tutti i dati, i prodotti e le schermate sono completamente fittizi e simulati. Questa presentazione ha il solo scopo di offrire una prima visione concettuale di ci&ograve; che si potrebbe realizzare.
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Torna alla Piattaforma
+      </a>
+      <img src="../assets/img/logo-ee-partner-horizontal.png" alt="EE Partner" class="nav-logo">
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <p class="text-overline" style="color: var(--accent-green);">STRUMENTO 01</p>
+      <h1 class="text-title-1">Cross-Selling Intelligente per E-Commerce</h1>
+      <p class="text-body-large">
+        Motore di raccomandazione AI per il sito gruppopediatrica.it. Aumenta il valore medio del carrello con suggerimenti personalizzati, automatizza le email post-acquisto e recupera i carrelli abbandonati.
+      </p>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Disclaimer Note -->
+    <div class="disclaimer" style="margin-top: var(--space-lg);">
+      NOTA: Tutti i prodotti, clienti, ordini e metriche mostrati in questa pagina sono interamente fittizi e simulati. Questa demo ha il solo scopo di illustrare le funzionalit&agrave; che si potrebbero implementare sulla piattaforma e-commerce.
+    </div>
+
+    <!-- Come Funziona (right after disclaimer) -->
+    <div class="card" style="margin-top: var(--space-lg); margin-bottom: var(--space-2xl);">
+      <h3 class="text-title-3 mb-lg">Come Funziona</h3>
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-number">01</div>
+          <div>
+            <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Navigazione e Analisi</p>
+            <p class="text-body">Quando un cliente naviga su gruppopediatrica.it, il sistema analizza in tempo reale il comportamento di navigazione, il contenuto del carrello e lo storico degli acquisti precedenti per costruire un profilo di preferenze.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">02</div>
+          <div>
+            <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Suggerimenti Personalizzati</p>
+            <p class="text-body">In base al profilo, il motore AI mostra prodotti complementari nella sezione &ldquo;Consigliati per te&rdquo;. I suggerimenti tengono conto di correlazioni tra prodotti, stagionalit&agrave; e marginalit&agrave;. L&rsquo;obiettivo &egrave; aumentare il valore medio del carrello.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">03</div>
+          <div>
+            <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Follow-Up Post-Acquisto</p>
+            <p class="text-body">Dopo ogni acquisto sul sito, il sistema invia automaticamente email personalizzate con suggerimenti basati sullo storico del cliente. Ogni email &egrave; ottimizzata per timing, contenuto e offerte attraverso A/B testing continuo.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">04</div>
+          <div>
+            <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Recupero Carrelli</p>
+            <p class="text-body">Se un cliente aggiunge prodotti al carrello ma non completa l&rsquo;acquisto, il sistema avvia una sequenza automatica di email di recupero: promemoria dopo 1 ora, secondo reminder con sconto del 5% dopo 24 ore.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="demo-section">
+      <div class="tabs mb-lg">
+        <button class="tab active" onclick="switchTab(this, 'tab-site')">A. Raccomandazioni Sul Sito</button>
+        <button class="tab" onclick="switchTab(this, 'tab-email')">B. Email Post-Acquisto</button>
+        <button class="tab" onclick="switchTab(this, 'tab-recovery')">C. Recupero Carrelli</button>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- TAB A: Raccomandazioni Sul Sito              -->
+      <!-- ============================================ -->
+      <div id="tab-site" class="tab-content active">
+        <div class="demo-grid-2">
+
+          <!-- Left Column: Cart Simulation -->
+          <div>
+            <div class="card">
+              <div class="flex items-center justify-between mb-md">
+                <h3 class="text-title-3">Il tuo carrello</h3>
+                <span class="cart-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  gruppopediatrica.it
+                </span>
+              </div>
+              <p class="text-caption mb-lg">Sessione: Utente web, Milano</p>
+
+              <div class="cart-items mb-lg" id="cart-items">
+                <div class="cart-item">
+                  <span><strong>PediVit D3</strong> &mdash; Gocce Vitamina D</span>
+                  <span>&euro;12,90 x 1</span>
+                </div>
+                <div class="cart-item">
+                  <span><strong>PediFlor</strong> &mdash; Probiotici Bambini</span>
+                  <span>&euro;15,50 x 1</span>
+                </div>
+              </div>
+
+              <div style="padding-top: var(--space-md); border-top: 1px solid var(--gray-200);">
+                <div class="flex justify-between items-center">
+                  <span class="text-body" style="font-weight: 500;">Subtotale</span>
+                  <span class="text-headline" id="cart-total">&euro;28,40</span>
+                </div>
+                <div class="flex justify-between items-center mt-sm" id="cross-sell-uplift" style="display: none;">
+                  <span class="text-body" style="color: var(--accent-green); font-weight: 500;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2.5" style="vertical-align: -2px; margin-right: 4px;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    Cross-sell aggiunto
+                  </span>
+                  <span class="text-headline" style="color: var(--accent-green);" id="uplift-amount"></span>
+                </div>
+              </div>
+
+              <button class="btn-checkout" onclick="showToast('Demo: acquisto simulato completato', 'success')">
+                Procedi all&rsquo;acquisto
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: AI Recommendations -->
+          <div>
+            <div class="card">
+              <div class="flex items-center gap-sm mb-sm">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <h3 class="text-title-3">Consigliati per te</h3>
+              </div>
+              <p class="text-caption mb-lg">Basati sull&rsquo;analisi di 45.000+ acquisti online</p>
+
+              <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+
+                <!-- Rec 1: PediImmuno Plus -->
+                <div class="product-rec" id="rec-1">
+                  <div class="product-img">PIP</div>
+                  <div class="product-info">
+                    <div class="product-name">PediImmuno Plus</div>
+                    <div class="product-reason">Acquistato insieme nel 78% dei casi con PediVit D3</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <div class="product-price">&euro;18,90</div>
+                    <button class="add-btn" onclick="addToCart(this, 'PediImmuno Plus', 'PIP', 18.90)">Aggiungi al carrello</button>
+                  </div>
+                </div>
+
+                <!-- Rec 2: PediOmega 3 -->
+                <div class="product-rec" id="rec-2">
+                  <div class="product-img">PO3</div>
+                  <div class="product-info">
+                    <div class="product-name">PediOmega 3</div>
+                    <div class="product-reason">Chi ha comprato PediFlor acquista spesso anche questo</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <div class="product-price">&euro;22,50</div>
+                    <button class="add-btn" onclick="addToCart(this, 'PediOmega 3', 'PO3', 22.50)">Aggiungi al carrello</button>
+                  </div>
+                </div>
+
+                <!-- Rec 3: MammaFer -->
+                <div class="product-rec" id="rec-3">
+                  <div class="product-img">MF</div>
+                  <div class="product-info">
+                    <div class="product-name">MammaFer</div>
+                    <div class="product-reason">Consigliato per mamme in dolce attesa</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <div class="product-price">&euro;14,20</div>
+                    <button class="add-btn" onclick="addToCart(this, 'MammaFer', 'MF', 14.20)">Aggiungi al carrello</button>
+                  </div>
+                </div>
+
+                <!-- Rec 4: PediCalm Gocce -->
+                <div class="product-rec" id="rec-4">
+                  <div class="product-img">PCG</div>
+                  <div class="product-info">
+                    <div class="product-name">PediCalm Gocce</div>
+                    <div class="product-reason">Bundle consigliato con PediFlor &mdash; Sconto 10%</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <div class="product-price">&euro;16,80</div>
+                    <button class="add-btn" onclick="addToCart(this, 'PediCalm Gocce', 'PCG', 16.80)">Aggiungi al carrello</button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- TAB B: Email Post-Acquisto                   -->
+      <!-- ============================================ -->
+      <div id="tab-email" class="tab-content">
+        <div class="demo-grid-2">
+
+          <!-- Left: Email Preview Mockup -->
+          <div>
+            <h3 class="text-title-3 mb-md">Email Automatica Post-Acquisto</h3>
+            <p class="text-body mb-lg">Dopo ogni acquisto su gruppopediatrica.it, il sistema invia automaticamente un&rsquo;email personalizzata con suggerimenti basati sulla storia del cliente.</p>
+
+            <div class="email-preview">
+              <div class="email-header">
+                <p style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 4px;">GRUPPO PEDIATRICA</p>
+                <p style="font-size: 0.8125rem; opacity: 0.7;">Il benessere dei pi&ugrave; piccoli</p>
+              </div>
+              <div class="email-body">
+                <p style="font-size: 0.9375rem; color: var(--gray-700); margin-bottom: var(--space-md);">
+                  Cara <strong>Maria</strong>,
+                </p>
+                <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: var(--space-lg);">
+                  Grazie per il tuo acquisto su gruppopediatrica.it! Sulla base dei prodotti che hai scelto, abbiamo selezionato per te questi suggerimenti:
+                </p>
+                <div class="email-product">
+                  <div class="product-img" style="width: 44px; height: 44px;">PIP</div>
+                  <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 0.875rem;">PediImmuno Plus</div>
+                    <div style="font-size: 0.75rem; color: var(--gray-500);">Supporto immunitario &mdash; Ideale in combinazione con Vitamina D</div>
+                  </div>
+                  <div style="font-weight: 700; font-size: 0.875rem;">&euro;18,90</div>
+                </div>
+                <div class="email-product">
+                  <div class="product-img" style="width: 44px; height: 44px;">PO3</div>
+                  <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 0.875rem;">PediOmega 3</div>
+                    <div style="font-size: 0.75rem; color: var(--gray-500);">Sviluppo cognitivo &mdash; Complementare a PediFlor</div>
+                  </div>
+                  <div style="font-weight: 700; font-size: 0.875rem;">&euro;22,50</div>
+                </div>
+                <button class="btn btn-primary w-full mt-lg" style="pointer-events: none;">Scopri i prodotti</button>
+                <p style="font-size: 0.6875rem; color: var(--gray-400); margin-top: var(--space-md); text-align: center;">
+                  Offerta valida per 14 giorni &mdash; Spedizione gratuita sopra i 39,90&euro;
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Performance Metrics -->
+          <div>
+            <h3 class="text-title-3 mb-md">Performance Email Automatiche</h3>
+            <p class="text-body mb-lg">Il sistema traccia aperture, click e conversioni per ogni sequenza email inviata.</p>
+
+            <div class="card mb-md">
+              <div class="stat-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Tasso di Apertura</div>
+                  <div class="stat-value" style="font-size: 1.5rem;">42,3%</div>
+                  <div class="progress-bar mt-sm"><div class="progress-fill green" style="width: 42.3%"></div></div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Click-Through Rate</div>
+                  <div class="stat-value" style="font-size: 1.5rem;">12,4%</div>
+                  <div class="progress-bar mt-sm"><div class="progress-fill blue" style="width: 24.8%"></div></div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Tasso Conversione</div>
+                  <div class="stat-value" style="font-size: 1.5rem;">8,1%</div>
+                  <div class="progress-bar mt-sm"><div class="progress-fill navy" style="width: 16.2%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 class="text-headline mb-md">Come Funziona</h4>
+              <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+                <div class="flex gap-md items-center">
+                  <div class="step-number">01</div>
+                  <div>
+                    <p class="text-headline" style="font-size: 0.875rem;">Il cliente completa un acquisto online</p>
+                    <p class="text-caption">Il sistema registra i prodotti acquistati e la storia di navigazione</p>
+                  </div>
+                </div>
+                <div class="flex gap-md items-center">
+                  <div class="step-number">02</div>
+                  <div>
+                    <p class="text-headline" style="font-size: 0.875rem;">Dopo 7 giorni, email personalizzata</p>
+                    <p class="text-caption">Contenuto generato dinamicamente in base allo storico del cliente</p>
+                  </div>
+                </div>
+                <div class="flex gap-md items-center">
+                  <div class="step-number">03</div>
+                  <div>
+                    <p class="text-headline" style="font-size: 0.875rem;">Tracking completo delle performance</p>
+                    <p class="text-caption">Aperture, click, conversioni e revenue per ogni email inviata</p>
+                  </div>
+                </div>
+                <div class="flex gap-md items-center">
+                  <div class="step-number">04</div>
+                  <div>
+                    <p class="text-headline" style="font-size: 0.875rem;">A/B testing continuo</p>
+                    <p class="text-caption">Oggetto, timing e prodotti ottimizzati automaticamente nel tempo</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- TAB C: Recupero Carrelli Abbandonati         -->
+      <!-- ============================================ -->
+      <div id="tab-recovery" class="tab-content">
+        <h3 class="text-title-3 mb-md">Recupero Carrelli Abbandonati</h3>
+        <p class="text-body mb-lg">Il sistema identifica automaticamente i carrelli abbandonati su gruppopediatrica.it e avvia sequenze di recupero personalizzate per ogni cliente.</p>
+
+        <!-- Come Funziona il Recupero - MOVED TO TOP -->
+        <div class="card mb-xl">
+          <h3 class="text-title-3 mb-lg">Come Funziona il Recupero</h3>
+          <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+            <div class="flex gap-md" style="align-items: flex-start;">
+              <div class="step-number">01</div>
+              <div>
+                <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Rilevamento Automatico</p>
+                <p class="text-body" style="font-size: 0.875rem;">Quando un utente aggiunge prodotti al carrello su gruppopediatrica.it ma non completa l&rsquo;acquisto entro 1 ora, il sistema lo identifica automaticamente come carrello abbandonato.</p>
+              </div>
+            </div>
+            <div class="flex gap-md" style="align-items: flex-start;">
+              <div class="step-number">02</div>
+              <div>
+                <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Prima Email di Promemoria</p>
+                <p class="text-body" style="font-size: 0.875rem;">Dopo 1 ora dall&rsquo;abbandono, il sistema invia un&rsquo;email personalizzata con il riepilogo del carrello e un link diretto per completare l&rsquo;acquisto.</p>
+              </div>
+            </div>
+            <div class="flex gap-md" style="align-items: flex-start;">
+              <div class="step-number">03</div>
+              <div>
+                <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Secondo Reminder con Incentivo</p>
+                <p class="text-body" style="font-size: 0.875rem;">Se il cliente non completa l&rsquo;acquisto entro 24 ore, viene inviato un secondo reminder con uno sconto del 5% applicato automaticamente, per incentivare il completamento dell&rsquo;ordine.</p>
+              </div>
+            </div>
+            <div class="flex gap-md" style="align-items: flex-start;">
+              <div class="step-number">04</div>
+              <div>
+                <p class="text-headline mb-sm" style="font-size: 0.9375rem;">Analisi e Ottimizzazione</p>
+                <p class="text-body" style="font-size: 0.875rem;">Il sistema traccia i tassi di recupero per ogni sequenza e ottimizza continuamente timing, oggetto e contenuto delle email attraverso A/B testing automatico.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-grid mb-xl">
+          <div class="stat-card">
+            <div class="stat-label">Carrelli Abbandonati (mese)</div>
+            <div class="stat-value" style="color: var(--accent-orange);">1.240</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tasso di Recupero</div>
+            <div class="stat-value" style="color: var(--accent-green);">18%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Revenue Recuperato</div>
+            <div class="stat-value" style="color: var(--accent-blue);">&euro;6.800/mese</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Valore Medio Carrello</div>
+            <div class="stat-value">&euro;34,20</div>
+          </div>
+        </div>
+
+        <!-- Abandoned Carts Table -->
+        <div class="card mb-xl">
+          <div class="flex items-center justify-between mb-lg">
+            <h4 class="text-headline">Carrelli Abbandonati Recenti</h4>
+            <span class="badge badge-orange">Ultimi 7 giorni</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="recovery-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Prodotti nel Carrello</th>
+                  <th>Valore</th>
+                  <th>Tempo</th>
+                  <th>Stato</th>
+                  <th>Azione</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Anna R.</strong><br><span class="text-caption">Milano</span></td>
+                  <td>PediVit D3, PediFlor</td>
+                  <td style="font-weight: 600;">&euro;28,40</td>
+                  <td>2 ore fa</td>
+                  <td><span class="badge badge-blue">Email inviata</span></td>
+                  <td><button class="btn btn-sm btn-secondary" disabled>Segui</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Marco T.</strong><br><span class="text-caption">Roma</span></td>
+                  <td>PediImmuno Plus x2</td>
+                  <td style="font-weight: 600;">&euro;37,80</td>
+                  <td>4 ore fa</td>
+                  <td><span class="badge badge-orange">In attesa</span></td>
+                  <td><button class="btn btn-sm btn-blue" onclick="sendRecoveryEmail(this)">Invia email</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Laura S.</strong><br><span class="text-caption">Torino</span></td>
+                  <td>MammaFer, PediOmega 3</td>
+                  <td style="font-weight: 600;">&euro;36,70</td>
+                  <td>1 giorno</td>
+                  <td><span class="badge badge-navy">2&deg; reminder</span></td>
+                  <td><button class="btn btn-sm btn-secondary" disabled>Segui</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Sara P.</strong><br><span class="text-caption">Napoli</span></td>
+                  <td>PediCalm x2, PediVit D3</td>
+                  <td style="font-weight: 600;">&euro;46,50</td>
+                  <td>2 giorni</td>
+                  <td><span class="badge badge-green">Recuperato</span></td>
+                  <td><span class="text-caption">&mdash;</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Email Riattivazione Clienti Inattivi -->
+        <div class="card mb-xl" style="margin-top: var(--space-xl);">
+          <div class="flex items-center gap-sm mb-md">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <h3 class="text-title-3">Email Riattivazione Clienti Inattivi</h3>
+          </div>
+          <p class="text-body mb-lg">Quando un cliente non acquista da un certo periodo, il sistema invia automaticamente email promozionali personalizzate basate sui suoi interessi e acquisti precedenti.</p>
+
+          <div class="demo-grid-2">
+            <!-- Left: Email Preview -->
+            <div>
+              <div class="email-preview">
+                <div class="email-header">
+                  <p style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 4px;">GRUPPO PEDIATRICA</p>
+                  <p style="font-size: 0.8125rem; opacity: 0.7;">Ci manchi! Torna a trovarci</p>
+                </div>
+                <div class="email-body">
+                  <p style="font-size: 0.9375rem; color: var(--gray-700); margin-bottom: var(--space-md);">
+                    Caro <strong>Luca</strong>,
+                  </p>
+                  <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: var(--space-md);">
+                    Sono passati <strong>45 giorni</strong> dal tuo ultimo acquisto su gruppopediatrica.it. In base ai prodotti che hai acquistato in passato, abbiamo riservato per te un&rsquo;offerta speciale:
+                  </p>
+                  <div style="background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.2); border-radius: var(--radius-md); padding: var(--space-md); margin-bottom: var(--space-md); text-align: center;">
+                    <p style="font-size: 1.125rem; font-weight: 700; color: #1B9E3E;">Sconto del 15% sui tuoi prodotti preferiti</p>
+                    <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 4px;">Codice: BENTORNATO15 &mdash; Valido 7 giorni</p>
+                  </div>
+                  <div class="email-product">
+                    <div class="product-img" style="width: 44px; height: 44px;">PVD3</div>
+                    <div style="flex: 1;">
+                      <div style="font-weight: 600; font-size: 0.875rem;">PediVit D3</div>
+                      <div style="font-size: 0.75rem; color: var(--gray-500);">Il tuo prodotto preferito &mdash; Acquistato 4 volte</div>
+                    </div>
+                    <div>
+                      <span style="text-decoration: line-through; font-size: 0.75rem; color: var(--gray-400);">&euro;12,90</span>
+                      <div style="font-weight: 700; font-size: 0.875rem; color: #1B9E3E;">&euro;10,97</div>
+                    </div>
+                  </div>
+                  <div class="email-product">
+                    <div class="product-img" style="width: 44px; height: 44px;">PF</div>
+                    <div style="flex: 1;">
+                      <div style="font-weight: 600; font-size: 0.875rem;">PediFlor</div>
+                      <div style="font-size: 0.75rem; color: var(--gray-500);">Basato sui tuoi acquisti precedenti</div>
+                    </div>
+                    <div>
+                      <span style="text-decoration: line-through; font-size: 0.75rem; color: var(--gray-400);">&euro;15,50</span>
+                      <div style="font-weight: 700; font-size: 0.875rem; color: #1B9E3E;">&euro;13,18</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary w-full mt-lg" style="pointer-events: none;">Torna a fare acquisti</button>
+                  <p style="font-size: 0.6875rem; color: var(--gray-400); margin-top: var(--space-md); text-align: center;">
+                    Offerta riservata a te &mdash; Spedizione gratuita sopra i 29,90&euro;
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Reactivation Logic & Stats -->
+            <div>
+              <div class="card mb-md">
+                <h4 class="text-headline mb-md">Logica di Riattivazione</h4>
+                <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+                  <div class="flex gap-md items-center">
+                    <div class="step-number">01</div>
+                    <div>
+                      <p class="text-headline" style="font-size: 0.875rem;">Dopo 30 giorni senza acquisti</p>
+                      <p class="text-caption">Email con suggerimenti personalizzati basati sullo storico (no sconto)</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-md items-center">
+                    <div class="step-number">02</div>
+                    <div>
+                      <p class="text-headline" style="font-size: 0.875rem;">Dopo 45 giorni senza acquisti</p>
+                      <p class="text-caption">Email con sconto 15% sui prodotti acquistati in passato + novita</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-md items-center">
+                    <div class="step-number">03</div>
+                    <div>
+                      <p class="text-headline" style="font-size: 0.875rem;">Dopo 60 giorni senza acquisti</p>
+                      <p class="text-caption">Email con sconto 20% + spedizione gratuita senza minimo</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-md items-center">
+                    <div class="step-number">04</div>
+                    <div>
+                      <p class="text-headline" style="font-size: 0.875rem;">Dopo 90 giorni senza acquisti</p>
+                      <p class="text-caption">Ultima email &ldquo;Ci manchi&rdquo; con offerta esclusiva personalizzata</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <h4 class="text-headline mb-md">Performance Riattivazione</h4>
+                <div class="stat-grid">
+                  <div class="stat-card">
+                    <div class="stat-label">Clienti Riattivati</div>
+                    <div class="stat-value" style="font-size: 1.5rem; color: var(--accent-green);">342</div>
+                    <p class="text-caption mt-sm">Ultimi 90 giorni</p>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">Revenue Recuperato</div>
+                    <div class="stat-value" style="font-size: 1.5rem;">&euro;18.400</div>
+                    <p class="text-caption mt-sm">Da clienti riattivati</p>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">Tasso Riattivazione</div>
+                    <div class="stat-value" style="font-size: 1.5rem; color: var(--accent-blue);">24%</div>
+                    <p class="text-caption mt-sm">Su 1.425 contattati</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" style="margin-top: var(--space-3xl);">
+    <div class="container">
+      <img src="../assets/img/logo-ee-partner.png" alt="EE Partner" class="footer-logo">
+      <p>Demo concettuale a scopo puramente illustrativo &mdash; Tutti i dati, i prodotti e le metriche sono fittizi e simulati &mdash; Prima visione di ci&ograve; che si potrebbe realizzare</p>
+      <p style="margin-top: var(--space-sm);">&copy; 2026 EE Partner. Tutti i diritti riservati.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    var cartTotal = 28.40;
+    var crossSellTotal = 0;
+
+    function switchTab(btn, tabId) {
+      btn.closest('.tabs').querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function addToCart(btn, name, abbr, price) {
+      crossSellTotal += price;
+      cartTotal += price;
+
+      // Add visual item to cart
+      var cartItems = document.getElementById('cart-items');
+      var newItem = document.createElement('div');
+      newItem.className = 'cart-item';
+      newItem.style.animation = 'fadeInUp 0.3s ease';
+      newItem.innerHTML = '<span><strong>' + name + '</strong></span><span>\u20AC' + price.toFixed(2).replace('.', ',') + ' x 1</span>';
+      cartItems.appendChild(newItem);
+
+      // Update totals
+      document.getElementById('cart-total').textContent = '\u20AC' + cartTotal.toFixed(2).replace('.', ',');
+      var upliftEl = document.getElementById('cross-sell-uplift');
+      upliftEl.style.display = 'flex';
+      document.getElementById('uplift-amount').textContent = '+\u20AC' + crossSellTotal.toFixed(2).replace('.', ',');
+
+      // Update button
+      btn.textContent = 'Aggiunto';
+      btn.classList.add('added');
+      btn.closest('.product-rec').classList.add('added');
+
+      showToast(name + ' aggiunto al carrello', 'success');
+    }
+
+    function sendRecoveryEmail(btn) {
+      btn.textContent = 'Inviata';
+      btn.disabled = true;
+      btn.classList.remove('btn-blue');
+      btn.classList.add('btn-secondary');
+      showToast('Email di recupero inviata', 'info');
+    }
+
+    function showToast(message, type) {
+      var container = document.getElementById('toasts');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + type;
+      toast.innerHTML = (type === 'success' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>') + message;
+      container.appendChild(toast);
+      setTimeout(function() { toast.style.opacity = '0'; toast.style.transform = 'translateX(40px)'; setTimeout(function() { toast.remove(); }, 300); }, 3000);
+    }
+  </script>
+</body>
+</html>

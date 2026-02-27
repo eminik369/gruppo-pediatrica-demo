@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Dashboard | Gruppo Pediatrica - EE Partner</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .dashboard-header {
+      background: var(--navy-dark);
+      padding: calc(38px + 80px + var(--space-2xl)) 0 var(--space-xl);
+      color: white;
+    }
+    .dashboard-header .text-overline { color: rgba(255,255,255,0.4); }
+    .dashboard-header .text-title-1 { color: white; }
+    .dashboard-header .text-body-large { color: rgba(255,255,255,0.6); }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-md);
+      margin-top: calc(-1 * var(--space-xl));
+      position: relative;
+      z-index: 10;
+    }
+    .kpi-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--gray-200);
+      text-align: center;
+      transition: all var(--transition-base);
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-xl); }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      line-height: 1.1;
+    }
+    .kpi-label { font-size: 0.8125rem; color: var(--gray-500); margin-bottom: var(--space-sm); }
+    .kpi-trend { font-size: 0.8125rem; font-weight: 600; margin-top: var(--space-sm); }
+    .kpi-trend.up { color: #1B9E3E; }
+    .kpi-trend.down { color: #D70015; }
+    .kpi-trend.neutral { color: var(--gray-500); }
+    .demo-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); }
+    .demo-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl); }
+    @media (max-width: 900px) { .demo-grid-2, .demo-grid-3 { grid-template-columns: 1fr; } }
+    .mini-bar-chart {
+      display: flex; align-items: flex-end; gap: 3px; height: 60px;
+    }
+    .mini-bar {
+      flex: 1; border-radius: 2px 2px 0 0; background: var(--navy);
+      transition: height 0.8s ease; min-width: 4px;
+    }
+    .mini-bar.forecast { background: var(--accent-blue); opacity: 0.5; }
+    .insight-card {
+      background: linear-gradient(135deg, rgba(27,35,64,0.02) 0%, rgba(0,113,227,0.02) 100%);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .insight-icon {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 0.875rem;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent-green); display: inline-block;
+      animation: pulse 2s infinite; margin-right: 6px;
+    }
+    .donut-chart {
+      width: 120px; height: 120px; border-radius: 50%;
+      position: relative; margin: 0 auto;
+    }
+    .donut-center {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-family: var(--font-display); font-weight: 700;
+      font-size: 1.25rem; color: var(--gray-800);
+    }
+    .nav {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-bottom: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="disclaimer-bar">DEMO PURAMENTE ILLUSTRATIVA &mdash; Tutti i dati, i prodotti e le schermate sono completamente fittizi e simulati. Questa presentazione ha il solo scopo di offrire una prima visione concettuale di cio che si potrebbe realizzare.</div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-back" style="color: rgba(255,255,255,0.7);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Torna alla Piattaforma
+      </a>
+      <img src="../assets/img/logo-ee-partner-horizontal.png" alt="EE Partner" class="nav-logo" style="filter: brightness(0) invert(1);">
+    </div>
+  </nav>
+
+  <!-- Dark Header -->
+  <div class="dashboard-header">
+    <div class="container">
+      <div class="flex items-center justify-between" style="flex-wrap: wrap; gap: var(--space-md);">
+        <div>
+          <p class="text-overline">STRUMENTO 05</p>
+          <h1 class="text-title-1" style="margin-top: var(--space-sm);">Executive Dashboard</h1>
+          <p class="text-body-large" style="max-width: 520px; margin-top: var(--space-sm);">
+            Centro di controllo commerciale per la dirigenza di Gruppo Pediatrica.
+          </p>
+        </div>
+        <div style="text-align: right;">
+          <p style="font-size: 0.8125rem; color: rgba(255,255,255,0.4);">Ultimo aggiornamento</p>
+          <p style="font-size: 0.9375rem; color: rgba(255,255,255,0.8); font-weight: 500;"><span class="live-dot"></span>In tempo reale</p>
+          <p style="font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-top: 4px;">27 Febbraio 2026, 14:32</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- KPI Cards -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Revenue Totale (YTD)</div>
+        <div class="kpi-value">&euro;4,5M</div>
+        <div class="kpi-trend up">&#9650; +18% vs anno prec.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Valore Medio Ordine</div>
+        <div class="kpi-value">&euro;58,10</div>
+        <div class="kpi-trend up">&#9650; +23% cross-sell</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Revenue Cross-Sell</div>
+        <div class="kpi-value">&euro;1,8M</div>
+        <div class="kpi-trend up">&#9650; Generato da AI</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tasso Churn</div>
+        <div class="kpi-value">6,8%</div>
+        <div class="kpi-trend up">&#9660; -4,2pp vs anno prec.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Riattivazione Clienti</div>
+        <div class="kpi-value">31%</div>
+        <div class="kpi-trend up">&#9650; 3.410 clienti</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Accuratezza Forecast</div>
+        <div class="kpi-value">&pm;14,5%</div>
+        <div class="kpi-trend up">&#9650; +34% miglioramento</div>
+      </div>
+    </div>
+
+    <!-- Come Funziona -->
+    <div class="card" style="margin-top: var(--space-2xl);">
+      <h3 class="text-title-3 mb-lg">Come Funziona Questo Strumento</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-xl);">
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">01</div>
+          <p class="text-headline mb-sm">Aggiornamento in Tempo Reale</p>
+          <p class="text-body" style="font-size: 0.875rem;">Tutti i KPI si aggiornano automaticamente man mano che nuovi dati affluiscono dai moduli di vendita, cross-selling, riattivazione e qualita. La dirigenza ha sempre una fotografia aggiornata dell'andamento aziendale senza dover richiedere report manuali o attendere fine mese.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">02</div>
+          <p class="text-headline mb-sm">Drill-Down Interattivo</p>
+          <p class="text-body" style="font-size: 0.875rem;">Ogni metrica e cliccabile per esplorare i dettagli sottostanti: dal revenue totale fino al singolo ordine, dal tasso di churn al singolo cliente a rischio. La dirigenza puo navigare i dati in profondita senza uscire dalla dashboard, fino al livello di dettaglio necessario.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">03</div>
+          <p class="text-headline mb-sm">Insight Settimanali AI</p>
+          <p class="text-body" style="font-size: 0.875rem;">Ogni lunedi il sistema genera automaticamente insight rilevanti analizzando tutti i dati della settimana: anomalie nei trend di vendita, opportunita emergenti, rischi da monitorare e azioni suggerite. Gli insight vengono presentati in linguaggio naturale, non in tabelle di numeri.</p>
+        </div>
+        <div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-sm); font-size: 0.8125rem; font-weight: 700; color: white;">04</div>
+          <p class="text-headline mb-sm">Centro di Controllo Unificato</p>
+          <p class="text-body" style="font-size: 0.875rem;">Aggrega le metriche chiave da tutti e sei i moduli della piattaforma in un'unica vista sintetica. Revenue, cross-selling, churn, qualita prodotto, forecast e riattivazioni: tutto visibile in una sola schermata progettata per decisioni rapide e informate da parte della dirigenza.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="demo-grid-3" style="margin-top: var(--space-2xl);">
+      <div class="card">
+        <div class="chart-header">
+          <h3 class="text-headline">Revenue Mensile</h3>
+          <div class="tabs" style="width: auto;">
+            <button class="tab active" style="font-size: 0.75rem;">12 mesi</button>
+            <button class="tab" style="font-size: 0.75rem;">6 mesi</button>
+          </div>
+        </div>
+        <div class="mini-bar-chart" style="height: 160px; padding: var(--space-md) 0 var(--space-xl);">
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:55%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Mar</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:52%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Apr</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:60%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Mag</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:58%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Giu</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:48%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Lug</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:45%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Ago</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:62%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Set</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:70%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Ott</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:75%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Nov</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:82%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Dic</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:88%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Gen</span></div>
+          <div style="flex:1;text-align:center"><div class="mini-bar" style="height:92%"></div><span style="font-size:0.5625rem;color:var(--gray-400)">Feb</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="text-headline mb-lg">Revenue per Canale</h3>
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span style="font-size: 0.8125rem; font-weight: 600;">Farmacie</span>
+              <span style="font-size: 0.8125rem; font-weight: 600;">62%</span>
+            </div>
+            <div class="progress-bar" style="height: 8px;"><div class="progress-fill navy" style="width: 62%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span style="font-size: 0.8125rem; font-weight: 600;">Distributori</span>
+              <span style="font-size: 0.8125rem; font-weight: 600;">24%</span>
+            </div>
+            <div class="progress-bar" style="height: 8px;"><div class="progress-fill blue" style="width: 24%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span style="font-size: 0.8125rem; font-weight: 600;">Cliniche</span>
+              <span style="font-size: 0.8125rem; font-weight: 600;">10%</span>
+            </div>
+            <div class="progress-bar" style="height: 8px;"><div class="progress-fill green" style="width: 10%;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-sm">
+              <span style="font-size: 0.8125rem; font-weight: 600;">E-commerce</span>
+              <span style="font-size: 0.8125rem; font-weight: 600;">4%</span>
+            </div>
+            <div class="progress-bar" style="height: 8px;"><div class="progress-fill orange" style="width: 4%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insights -->
+    <div class="demo-grid-2" style="margin-top: var(--space-xl);">
+      <div class="card">
+        <div class="flex items-center gap-sm mb-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <h3 class="text-headline">Insight Settimanali Automatici</h3>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon" style="background: rgba(52,199,89,0.1);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B9E3E" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+          </div>
+          <div>
+            <p style="font-weight: 600; font-size: 0.875rem;">Crescita Toscana superiore alle attese</p>
+            <p class="text-caption" style="margin-top: 4px;">La regione Toscana ha registrato +15% questa settimana, trainata da 8 nuovi clienti farmacia. Si suggerisce di aumentare la frequenza visite nell'area.</p>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon" style="background: rgba(255,149,0,0.1);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C77700" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          </div>
+          <div>
+            <p style="font-weight: 600; font-size: 0.875rem;">MammaFer: reclami in aumento</p>
+            <p class="text-caption" style="margin-top: 4px;">4 reclami sul gusto di MammaFer nelle ultime 2 settimane. Il Product Health Score e sceso a 67. Si consiglia una revisione della formulazione.</p>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon" style="background: rgba(0,113,227,0.1);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <p style="font-weight: 600; font-size: 0.875rem;">Riattivazione: campagna Tier 1 efficace</p>
+            <p class="text-caption" style="margin-top: 4px;">La campagna di riattivazione Tier 1 ha recuperato 12 clienti questa settimana per un valore stimato di &euro;47.000 in revenue annuale.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="text-headline mb-lg">Top Performers - Prodotti</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Prodotto</th><th>Revenue</th><th>Trend</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight: 600;">PediVit D3</td>
+                <td>&euro;1,1M</td>
+                <td><span class="stat-change positive">&#9650; +12%</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 600;">PediFlor</td>
+                <td>&euro;920K</td>
+                <td><span class="stat-change positive">&#9650; +8%</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 600;">PediImmuno Plus</td>
+                <td>&euro;780K</td>
+                <td><span class="stat-change positive">&#9650; +15%</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 600;">MammaFer</td>
+                <td>&euro;540K</td>
+                <td><span class="stat-change negative">&#9660; -3%</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 600;">PediOmega 3</td>
+                <td>&euro;480K</td>
+                <td><span class="stat-change positive">&#9650; +22%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <img src="../assets/img/logo-ee-partner.png" alt="EE Partner" class="footer-logo">
+      <p>Demo concettuale a scopo puramente illustrativo &mdash; Tutti i dati, i prodotti e le metriche sono fittizi e simulati &mdash; Prima visione di cio che si potrebbe realizzare</p>
+      <p style="margin-top: var(--space-sm);">&copy; 2026 EE Partner. Tutti i diritti riservati.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Animate KPI values on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.style.opacity = '1';
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.kpi-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+    // Quick animation on load
+    setTimeout(() => {
+      document.querySelectorAll('.kpi-card').forEach((el, i) => {
+        setTimeout(() => { el.style.opacity = '1'; }, i * 100);
+      });
+    }, 300);
+  </script>
+</body>
+</html>
